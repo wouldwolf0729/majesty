@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>陛下</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#1b2340;--bg2:#121830;--panel:#232c52;--panel2:#2b3560;--ink:#f5edd8;--mut:#b9bedd;--gold:#f2c14e;--gold2:#ffdf8e;--red:#e05252;--line:rgba(242,193,78,.35);--shadow:0 10px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:radial-gradient(1100px 600px at 50% -10%,#33407a 0,var(--bg) 55%,var(--bg2) 100%);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}input{font-family:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 14px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.hero{text-align:center;padding:26px 10px 8px}
+.crown{font-size:54px;line-height:1;color:var(--gold);text-shadow:0 4px 18px rgba(242,193,78,.45)}
+.hero h1{margin:6px 0 2px;font-size:52px;letter-spacing:.35em;text-indent:.35em;color:var(--gold2)}
+.hero .sub{color:var(--mut);font-size:15px}
+.hero .tag{display:inline-block;margin-top:10px;padding:5px 14px;border:1px solid var(--line);border-radius:999px;color:var(--gold2);font-size:13px;background:rgba(0,0,0,.25)}
+.homeGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 12px;font-size:20px;color:var(--gold2)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
+input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);font-size:17px;outline:none}
+input[type=text]:focus{border-color:var(--gold)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--mut);font-size:15px;font-weight:700}
+.seg button.on{background:var(--gold);color:#3a2a05;border-color:var(--gold)}
+.bigBtn{width:100%;min-height:54px;margin-top:14px;border:none;border-radius:14px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a05;font-size:19px;font-weight:900;box-shadow:0 6px 16px rgba(242,193,78,.3)}
+.ghostBtn{width:100%;min-height:50px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-size:17px;font-weight:800}
+.err{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(224,82,82,.16);border:1px solid rgba(224,82,82,.6);color:#ffb3b3;font-size:15px}
+.rules{margin-top:16px;line-height:1.75;font-size:15px;color:#e8e2cf}
+.rules b{color:var(--gold2)} .rules .note{color:var(--mut);font-size:13px}
+.bldTable{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:10px 0}
+.bldTable div{padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:900;font-size:14px;margin-right:7px;vertical-align:-7px;border:2px solid rgba(255,255,255,.65)}
+.roomCode{font-size:44px;font-weight:900;letter-spacing:.3em;text-indent:.3em;text-align:center;color:var(--gold2);margin:6px 0}
+.seatRow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.09);margin-bottom:9px}
+.avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.7);flex:none}
+.seatRow .nm{font-size:18px;font-weight:800}.seatRow .st{font-size:13px;color:var(--mut)}
+.readyTag{margin-left:auto;padding:6px 14px;border-radius:999px;font-weight:900;font-size:14px;background:rgba(255,255,255,.1);color:var(--mut)}
+.readyTag.on{background:#3fae5a;color:#fff}
+.countBig{text-align:center;font-size:30px;font-weight:900;color:var(--gold2);margin:12px 0}
+.topbar{display:flex;gap:12px;align-items:stretch;margin-bottom:12px}
+.roundBox{background:#0d1229;border:1px solid var(--line);border-radius:16px;padding:8px 18px;text-align:center;flex:none}
+.roundBox .t{font-size:13px;color:var(--mut);letter-spacing:.3em}
+.roundBox .n{font-size:30px;font-weight:900;color:var(--gold2);line-height:1.1}
+.phaseBox{flex:1;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.2));border:1px solid var(--line);border-radius:16px;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.phaseBox .ph{font-size:21px;font-weight:900;color:var(--gold2)}
+.phaseBox .ds{font-size:14px;color:var(--mut)}
+.board{display:grid;grid-template-columns:300px 1fr 250px;gap:14px;align-items:start}
+.players{display:flex;flex-direction:column;gap:10px}
+.pRow{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--ink);width:100%}
+.pRow.turn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,193,78,.35),var(--shadow)}
+.pTop{display:flex;align-items:center;gap:10px}
+.pill{background:#0d1229;border-radius:999px;padding:5px 14px;font-weight:900;font-size:17px}
+.pill small{color:var(--mut);font-weight:700}
+.pName{font-weight:900;font-size:16px;margin-top:6px}
+.pMeta{font-size:13px;color:var(--mut)}
+.connDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3fae5a;margin-right:5px}
+.connDot.off{background:var(--red)}
+.miniChips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px;font-weight:800}
+.chip .dot{width:18px;height:18px;font-size:11px;margin:0;border-width:1px}
+.chip.zero{opacity:.35}
+.centerCol{min-width:0}
+.msg{background:#f7efda;color:#43350f;border-radius:999px;padding:10px 20px;text-align:center;font-weight:800;font-size:15px;box-shadow:var(--shadow);margin-bottom:12px;line-height:1.5}
+.rowGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.rcard{position:relative;border:3px solid rgba(255,255,255,.55);border-radius:16px;padding:12px 6px 10px;text-align:center;color:#fff;min-height:168px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .12s,box-shadow .12s;width:100%}
+.rcard .era{font-size:11px;opacity:.85;font-weight:800;letter-spacing:.15em}
+.rcard .faces{display:flex;gap:4px;justify-content:center}
+.face{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;border:3px solid rgba(0,0,0,.18)}
+.rcard .jname{font-size:16px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.5);line-height:1.25}
+.rcard .jsub{font-size:12px;opacity:.92;line-height:1.35}
+.costBadge{margin-top:auto;background:#0d1229;color:var(--gold2);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:900}
+.costBadge.free{background:#3fae5a;color:#fff}
+.onMeeple{position:absolute;top:-11px;right:-6px;background:var(--gold);color:#3a2a05;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:900;border:2px solid #fff;box-shadow:var(--shadow)}
+.rcard.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.55),var(--shadow);transform:translateY(-5px)}
+.rcard:disabled{opacity:.45;cursor:not-allowed}
+.rcard:not(:disabled):hover{transform:translateY(-3px)}
+.deckInfo{text-align:center;color:var(--mut);font-size:14px;margin-top:10px;font-weight:700}
+.actions{display:flex;flex-direction:column;gap:10px}
+.actBtn{min-height:64px;border-radius:999px;border:3px solid var(--gold);background:#f7efda;color:#43350f;padding:10px 18px;text-align:left;display:flex;align-items:center;gap:12px;width:100%}
+.actBtn .ic{width:40px;height:40px;border-radius:12px;background:#5b3a8c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;flex:none}
+.actBtn .tt{font-size:18px;font-weight:900;line-height:1.2}
+.actBtn .ss{font-size:13px;color:#7a6a45;line-height:1.3}
+.actBtn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));justify-content:center;text-align:center}
+.actBtn.primary .tt{font-size:21px}
+.actBtn:disabled{opacity:.45;cursor:not-allowed}
+.actRow{display:flex;gap:10px}
+.smallBtn{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-size:16px;font-weight:800}
+.logBox{margin-top:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mut);line-height:1.7;max-height:132px;overflow:auto}
+.logBox b{color:var(--gold2)}
+.kingdom{margin-top:16px;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.3));border:1px solid var(--line);border-radius:20px;padding:16px}
+.kHead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center}
+.kHead .kt{font-size:20px;font-weight:900;color:var(--gold2)}
+.kStat{background:#0d1229;border-radius:999px;padding:5px 16px;font-weight:900}
+.kStat small{color:var(--mut)}
+.kSub{text-align:center;color:var(--mut);font-size:13px;margin:8px 0 12px}
+.kGrid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.bld{border-radius:16px;border:2px solid rgba(255,255,255,.35);overflow:hidden;background:rgba(255,255,255,.06);cursor:pointer;padding:0;text-align:center;color:var(--ink);width:100%}
+.bld .bh{padding:8px 4px 6px;color:#fff}
+.bld .bh .bn{font-size:16px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.bld .bh .bj{font-size:12px;opacity:.95}
+.stack{min-height:118px;padding:10px 6px 6px;display:flex;flex-direction:column;align-items:center}
+.miniCards{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;min-height:56px;align-content:flex-start}
+.mini{width:38px;height:52px;border-radius:7px;border:2px solid rgba(255,255,255,.8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:19px;box-shadow:0 3px 7px rgba(0,0,0,.4)}
+.mini small{font-size:9px;font-weight:800;line-height:1}
+.mini.hurt{background:#555!important;filter:grayscale(.7)}
+.emptySlot{color:var(--mut);font-size:13px;padding-top:16px}
+.bCount{font-size:22px;font-weight:900;color:var(--gold2);margin-top:4px}
+.bEff{font-size:11.5px;color:var(--mut);line-height:1.45;padding:0 6px 9px;min-height:34px}
+.bBonus{font-size:11px;color:var(--gold2);font-weight:800;padding-bottom:8px}
+.modalBg{position:fixed;inset:0;background:rgba(5,8,20,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 12px;color:var(--gold2);font-size:21px}
+.modal .rowBtns{display:flex;gap:10px;margin-top:16px}
+.ownList{display:flex;flex-direction:column;gap:8px}
+.ownItem{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border-radius:12px;padding:9px 12px;font-size:15px}
+table.score{width:100%;border-collapse:collapse;font-size:15px}
+table.score th,table.score td{padding:9px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+table.score th{color:var(--mut);font-size:13px}
+table.score td:first-child{text-align:left;font-weight:900}
+.winTag{background:var(--gold);color:#3a2a05;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;margin-left:6px}
+@media(max-width:1020px){.board{grid-template-columns:1fr}.players{flex-direction:row;flex-wrap:wrap}.pRow{flex:1 1 200px}.actions{flex-direction:row;flex-wrap:wrap}.actBtn{flex:1 1 220px}.actRow{flex:1 1 220px}.kGrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.homeGrid{grid-template-columns:1fr}.hero h1{font-size:40px}.rowGrid{grid-template-columns:repeat(3,1fr)}.rcard{min-height:150px}.face{width:44px;height:44px;font-size:23px}.kGrid{grid-template-columns:repeat(2,1fr)}.roundBox .n{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+var BLD=[
+ {id:1,name:"磨坊",job:"農夫",icon:"農",color:"#e07b24",bonus:10,eff:"每位農夫 +2 元"},
+ {id:2,name:"釀酒廠",job:"釀酒師",icon:"酒",color:"#8a5a33",bonus:11,eff:"每位釀酒師 +2 元、+1 幫手；有農夫者各 +2 元"},
+ {id:3,name:"女巫寮",job:"女巫",icon:"巫",color:"#3f9e4d",bonus:12,eff:"治癒 1 名傷患回建築；農夫+釀酒師+女巫每位 +2 元"},
+ {id:4,name:"瞭望塔",job:"守衛",icon:"守",color:"#2f6fd0",bonus:13,eff:"守衛+騎士+酒館老闆每位 +2 元；守衛數＝防禦"},
+ {id:5,name:"軍營",job:"騎士",icon:"騎",color:"#cf3a3a",bonus:14,eff:"先攻擊防禦不足者（最左人手進醫院）；每位騎士 +3 元"},
+ {id:6,name:"酒館",job:"酒館老闆",icon:"店",color:"#d9a514",bonus:15,eff:"每位老闆 +4 元；有釀酒師者各 +3 元"},
+ {id:7,name:"皇宮",job:"貴族",icon:"貴",color:"#7b4bb5",bonus:16,eff:"每位貴族 +5 元、+1 幫手"},
+ {id:8,name:"醫院",job:"傷患",icon:"醫",color:"#5d6470",bonus:0,eff:"傷患在此休養，結束每名 −1 元"}
+];
+var BOT_NAMES=["麥子","酒香","藥草","瞭望","騎士長","店小二"];
+var AV_COLORS=["#c93b6e","#1d9e8c","#2f6fd0","#e07b24"];
+var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
+var PEER_PREFIX="bi-xia-majesty-v1-";
+function bld(id){return BLD[id-1];}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+var cardSeq=0;
+function makeDeck(count,doubleRate,era){
+  var doubles=Math.round(count*doubleRate),singles=count-doubles;
+  var appearances=singles+doubles*2,tokens=[],order=shuffle([1,2,3,4,5,6,7]),i;
+  for(i=0;i<appearances;i++)tokens.push(order[i%7]);
+  for(var attempt=0;attempt<60;attempt++){
+    shuffle(tokens);
+    var cards=[],ok=true;
+    for(i=0;i<singles;i++)cards.push({id:++cardSeq,jobs:[tokens[i]],era:era});
+    var rest=tokens.slice(singles);
+    for(i=0;i<rest.length;i+=2){
+      if(rest[i]===rest[i+1]){
+        var swapped=false;
+        for(var j=i+2;j<rest.length;j++){if(rest[j]!==rest[i]&&rest[j]!==rest[i+1]){var t=rest[i+1];rest[i+1]=rest[j];rest[j]=t;swapped=true;break;}}
+        if(!swapped){ok=false;break;}
+      }
+      cards.push({id:++cardSeq,jobs:[rest[i],rest[i+1]],era:era});
+    }
+    if(ok)return shuffle(cards);
+  }
+  return cards;
+}
+function buildDeck(playerCount){
+  var d1count={2:6,3:14,4:26}[playerCount];
+  var total=12*playerCount+6,d2count=total-d1count;
+  return makeDeck(d1count,0.15,1).concat(makeDeck(d2count,0.35,2));
+}
+var C={screen:"home",view:null,mySeat:-1,isHost:false,solo:false,code:"",peer:null,conn:null,error:"",busy:false,
+       name:"",homeCount:4,homeDiff:"medium",selRow:-1,modal:null,confirm:null};
+var H=null,conns={},botTimer=null,countTimer=null;
+function newSeat(name,isBot,connId){return{name:name,isBot:!!isBot,connected:true,ready:false,connId:connId||null};}
+function newHostState(hostName,settings){
+  return{phase:"lobby",seats:[newSeat(hostName,false,null)],settings:settings,game:null,countdownEnd:0,log:[]};
+}
+function newPlayer(name,isBot){
+  var b={};for(var i=1;i<=7;i++)b[i]=[];
+  return{name:name,isBot:!!isBot,money:0,meeple:5,buildings:b,hospital:[],recruited:0};
+}
+function startGameState(){
+  var n=H.settings.playerCount;
+  while(H.seats.length<n){var used=H.seats.map(function(s){return s.name;});
+    var nm=BOT_NAMES.filter(function(x){return used.indexOf(x)<0;})[0]||("機器人"+H.seats.length);
+    H.seats.push(newSeat(nm,true,null));}
+  var deck=buildDeck(n),row=[];
+  for(var i=0;i<6;i++)row.push({card:deck.shift(),meeples:0});
+  var first=Math.floor(Math.random()*n);
+  H.game={players:H.seats.map(function(s){return newPlayer(s.name,s.isBot);}),
+          deck:deck,row:row,turn:first,first:first,pending:null,finished:false,scores:null,winners:null,
+          lastEvent:"遊戲開始！"+H.seats[first].name+" 是起始玩家，先招募一位鄉民。"};
+  H.phase="playing";H.countdownEnd=0;
+  H.log=["遊戲開始，"+n+" 人，每人招募 12 名鄉民。"+H.seats[first].name+" 先手。"];
+}
+function counts(p){var c={};for(var i=1;i<=7;i++)c[i]=p.buildings[i].length;return c;}
+function totalInKingdom(p){var t=0;for(var i=1;i<=7;i++)t+=p.buildings[i].length;return t;}
+function logMsg(m){H.log.unshift(m);if(H.log.length>40)H.log.pop();}
+function recruit(seat,rowIdx){
+  var G=H.game;if(!G||G.finished||G.pending)return false;
+  if(seat!==G.turn)return false;
+  if(rowIdx<0||rowIdx>=G.row.length)return false;
+  var p=G.players[seat],cost=rowIdx;
+  if(p.meeple<cost)return false;
+  for(var i=0;i<rowIdx;i++){p.meeple--;G.row[i].meeples++;}
+  var slot=G.row.splice(rowIdx,1)[0];
+  p.meeple+=slot.meeples;p.recruited++;
+  if(G.deck.length)G.row.push({card:G.deck.shift(),meeples:0});
+  var card=slot.card;
+  var jn=card.jobs.map(function(j){return bld(j).job;}).join("／");
+  logMsg("<b>"+esc(p.name)+"</b> 招募了 "+jn+(cost?"（付 "+cost+" 名幫手）":"（免費）")+(slot.meeples?"，並拿走牌上 "+slot.meeples+" 名幫手":"")+"。");
+  if(card.jobs.length===1){placeAndResolve(seat,card,card.jobs[0]);}
+  else{G.pending={seat:seat,card:card,step:"building"};
+       G.lastEvent=p.name+" 招募了雙職業鄉民（"+jn+"），請選擇要派去哪棟建築。";}
+  afterChange();return true;
+}
+function placeAndResolve(seat,card,job){
+  var G=H.game,p=G.players[seat];
+  p.buildings[job].push({jobs:card.jobs.slice(),placed:job,era:card.era});
+  if(job===3&&p.hospital.length){
+    G.pending={seat:seat,card:card,step:"heal"};
+    G.lastEvent=p.name+" 的女巫可以治癒醫院最上方的傷患。";
+    afterChange();return;
+  }
+  applyEffect(seat,job);finishTurn(seat);
+}
+function applyEffect(seat,job){
+  var G=H.game,p=G.players[seat],c=counts(p),gain=0,notes=[];
+  if(job===1){gain=2*c[1];p.money+=gain;notes.push("磨坊生產 "+gain+" 元");}
+  else if(job===2){gain=2*c[2];p.money+=gain;p.meeple+=c[2];notes.push("釀酒廠 +"+gain+" 元、+"+c[2]+" 幫手");
+    G.players.forEach(function(q){if(q.buildings[1].length>=1)q.money+=2;});
+    notes.push("有農夫者各 +2 元");}
+  else if(job===3){gain=2*(c[1]+c[2]+c[3]);p.money+=gain;notes.push("女巫寮 +"+gain+" 元");}
+  else if(job===4){gain=2*(c[4]+c[5]+c[6]);p.money+=gain;notes.push("瞭望塔 +"+gain+" 元（防禦 "+c[4]+"）");}
+  else if(job===5){
+    var atk=c[5],hits=[];
+    G.players.forEach(function(q,qi){
+      if(qi===seat)return;
+      if(q.buildings[4].length>=atk)return;
+      for(var b=1;b<=7;b++){if(q.buildings[b].length){
+        var hurt=q.buildings[b].pop();q.hospital.push(hurt);
+        hits.push(q.name+" 的"+bld(b).job+"受傷進醫院");break;}}
+    });
+    gain=3*c[5];p.money+=gain;
+    notes.push("騎士攻擊力 "+atk+(hits.length?"："+hits.join("、"):"，無人受傷"));
+    notes.push("軍營 +"+gain+" 元");
+  }
+  else if(job===6){gain=4*c[6];p.money+=gain;notes.push("酒館 +"+gain+" 元");
+    G.players.forEach(function(q){if(q.buildings[2].length>=1)q.money+=3;});
+    notes.push("有釀酒師者各 +3 元");}
+  else if(job===7){gain=5*c[7];p.money+=gain;p.meeple+=c[7];notes.push("皇宮 +"+gain+" 元、+"+c[7]+" 幫手");}
+  logMsg("<b>"+esc(p.name)+"</b> 派鄉民到"+bld(job).name+"："+notes.join("；")+"。");
+  G.lastEvent=p.name+" → "+bld(job).name+"："+notes.join("；")+"。";
+}
+function chooseBuilding(seat,job){
+  var G=H.game;if(!G||!G.pending||G.pending.step!=="building"||G.pending.seat!==seat)return false;
+  if(G.pending.card.jobs.indexOf(job)<0)return false;
+  var card=G.pending.card;G.pending=null;
+  placeAndResolve(seat,card,job);afterChange();return true;
+}
+function healChoice(seat,doHeal){
+  var G=H.game;if(!G||!G.pending||G.pending.step!=="heal"||G.pending.seat!==seat)return false;
+  var p=G.players[seat];
+  if(!doHeal){G.pending=null;logMsg("<b>"+esc(p.name)+"</b> 選擇不治療傷患。");applyEffect(seat,3);finishTurn(seat);afterChange();return true;}
+  var hurt=p.hospital.pop();
+  if(hurt.jobs.length===1){
+    p.buildings[hurt.jobs[0]].push({jobs:hurt.jobs.slice(),placed:hurt.jobs[0],era:hurt.era});
+    G.pending=null;
+    logMsg("<b>"+esc(p.name)+"</b> 的女巫治癒了"+bld(hurt.jobs[0]).job+"，回到"+bld(hurt.jobs[0]).name+"（不觸發效果）。");
+    applyEffect(seat,3);finishTurn(seat);
+  }else{
+    G.pending={seat:seat,card:null,step:"healBuilding",healCard:hurt};
+    G.lastEvent=p.name+" 治癒了雙職業傷患，請選擇讓他回哪棟建築。";
+  }
+  afterChange();return true;
+}
+function healBuilding(seat,job){
+  var G=H.game;if(!G||!G.pending||G.pending.step!=="healBuilding"||G.pending.seat!==seat)return false;
+  var hurt=G.pending.healCard;if(hurt.jobs.indexOf(job)<0)return false;
+  var p=G.players[seat];
+  p.buildings[job].push({jobs:hurt.jobs.slice(),placed:job,era:hurt.era});
+  G.pending=null;
+  logMsg("<b>"+esc(p.name)+"</b> 的女巫治癒傷患，派回"+bld(job).name+"（不觸發效果）。");
+  applyEffect(seat,3);finishTurn(seat);afterChange();return true;
+}
+function finishTurn(seat){
+  var G=H.game,p=G.players[seat];
+  if(p.meeple>5){var over=p.meeple-5;p.meeple=5;p.money+=over;
+    logMsg("<b>"+esc(p.name)+"</b> 幫手超過 5 名，"+over+" 名換成 "+over+" 元。");}
+  if(G.players.every(function(q){return q.recruited>=12;})){endGame();return;}
+  G.turn=(G.turn+1)%G.players.length;
+}
+function computeScores(){
+  var G=H.game;
+  return G.players.map(function(p,idx){
+    var t=0;for(var b=1;b<=7;b++)if(p.buildings[b].length)t++;
+    var majority=0,detail=[];
+    for(var b2=1;b2<=7;b2++){
+      var max=0;G.players.forEach(function(q){max=Math.max(max,q.buildings[b2].length);});
+      if(max>0&&p.buildings[b2].length===max){majority+=bld(b2).bonus;detail.push(bld(b2).name+"+"+bld(b2).bonus);}
+    }
+    return{seat:idx,name:p.name,money:p.money,diversity:t*t,types:t,majority:majority,
+           majorityDetail:detail,hospital:p.hospital.length,meeple:p.meeple,
+           total:p.money+t*t+majority-p.hospital.length};
+  });
+}
+function endGame(){
+  var G=H.game;G.finished=true;G.pending=null;G.scores=computeScores();
+  var best=Math.max.apply(null,G.scores.map(function(s){return s.total;}));
+  var tied=G.scores.filter(function(s){return s.total===best;});
+  var bestM=Math.max.apply(null,tied.map(function(s){return s.meeple;}));
+  var winners=tied.filter(function(s){return s.meeple===bestM;});
+  G.winners=winners.map(function(s){return s.seat;});
+  G.lastEvent="遊戲結束！"+winners.map(function(s){return s.name;}).join("、")+" 以 "+best+" 分獲勝，尊稱一聲陛下！";
+  logMsg("<b>結算完成</b>，"+esc(G.lastEvent));
+  H.phase="ended";
+}
+function evalPlacement(seat,job,rowIdx,cardMeeples){
+  var G=H.game,p=G.players[seat],c=counts(p);c[job]++;
+  var diff=H.settings.difficulty,score=0,money=0,meepleGain=0;
+  if(job===1)money=2*c[1];
+  else if(job===2){money=2*c[2]+(c[1]>=1?2:0);meepleGain=c[2];
+    G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[1].length>=1)score-=0.8;});}
+  else if(job===3){money=2*(c[1]+c[2]+c[3]);if(p.hospital.length)score+=4;}
+  else if(job===4){money=2*(c[4]+c[5]+c[6]);
+    var maxAtk=0;G.players.forEach(function(q,qi){if(qi!==seat)maxAtk=Math.max(maxAtk,q.buildings[5].length);});
+    if(c[4]<=maxAtk)score+=3.5;
+    if(c[4]===maxAtk+1)score+=1.5;}
+  else if(job===5){money=3*c[5];
+    G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[4].length<c[5]&&totalInKingdom(q)>0)score+=4.5;});}
+  else if(job===6){money=4*c[6]+(c[2]>=1?3:0);
+    G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[2].length>=1)score-=1.2;});}
+  else if(job===7){money=5*c[7];meepleGain=c[7];}
+  score+=money;
+  var late=p.recruited>=9;
+  var meepleVal=diff==="expert"?(late?0.5:1.3):1.1;
+  score+=meepleGain*meepleVal;
+  if(p.buildings[job].length===0){var t=0;for(var b=1;b<=7;b++)if(p.buildings[b].length)t++;
+    score+=((t+1)*(t+1)-t*t)*(diff==="easy"?0.25:diff==="medium"?0.55:0.85);}
+  var maxOther=0;G.players.forEach(function(q,qi){if(qi!==seat)maxOther=Math.max(maxOther,q.buildings[job].length);});
+  var progress=p.recruited/12;
+  if(c[job]>maxOther)score+=bld(job).bonus*(diff==="expert"?0.16+0.3*progress:0.14+0.18*progress);
+  else if(c[job]===maxOther&&maxOther>0)score+=bld(job).bonus*0.08;
+  score-=rowIdx*meepleVal;
+  score+=cardMeeples*meepleVal;
+  if(diff==="hard"||diff==="expert")score-=rowIdx*0.35;
+  var projected=p.meeple-rowIdx+cardMeeples+meepleGain;
+  if(projected>5)score-=(projected-5)*0.4;
+  return score;
+}
+function botPickRecruit(seat){
+  var G=H.game,p=G.players[seat],diff=H.settings.difficulty,options=[];
+  G.row.forEach(function(slot,i){
+    if(p.meeple<i)return;
+    slot.card.jobs.forEach(function(job){
+      var s=evalPlacement(seat,job,i,slot.meeples);
+      if(diff==="hard"||diff==="expert"){
+        var next=(seat+1)%G.players.length;
+        var oppBest=Math.max.apply(null,slot.card.jobs.map(function(j){return evalPlacement(next,j,0,0);}));
+        s+=oppBest*(diff==="expert"?0.28:0.16);
+      }
+      options.push({row:i,job:job,score:s});
+    });
+  });
+  if(!options.length)return{row:0,job:G.row[0].card.jobs[0]};
+  if(diff==="easy"&&Math.random()<0.45){
+    var rows=options.map(function(o){return o.row;}).filter(function(v,i,a){return a.indexOf(v)===i;});
+    var r=rows[Math.floor(Math.random()*rows.length)];
+    return options.filter(function(o){return o.row===r;})[0];
+  }
+  var noise={easy:9,medium:3,hard:1,expert:0.3}[diff];
+  options.forEach(function(o){o.score+=Math.random()*noise;});
+  options.sort(function(a,b){return b.score-a.score;});
+  return options[0];
+}
+function isBotControlled(seat){
+  var s=H.seats[seat];if(!s)return false;
+  return s.isBot||!s.connected;
+}
+function botStep(){
+  if(!H||H.phase!=="playing")return;
+  var G=H.game;if(!G||G.finished)return;
+  if(G.pending){
+    var seat=G.pending.seat;
+    if(!isBotControlled(seat))return;
+    if(G.pending.step==="building"){
+      var best=G.pending.card.jobs.slice().sort(function(a,b){
+        return evalPlacement(seat,b,0,0)-evalPlacement(seat,a,0,0);})[0];
+      chooseBuilding(seat,best);
+    }else if(G.pending.step==="heal"){healChoice(seat,true);}
+    else if(G.pending.step==="healBuilding"){
+      var hurt=G.pending.healCard,p=G.players[seat];
+      var best2=hurt.jobs.slice().sort(function(a,b){
+        var sa=(p.buildings[a].length===0?6:0)+p.buildings[a].length;
+        var sb=(p.buildings[b].length===0?6:0)+p.buildings[b].length;return sb-sa;})[0];
+      healBuilding(seat,best2);
+    }
+    return;
+  }
+  if(!isBotControlled(G.turn))return;
+  var pick=botPickRecruit(G.turn);
+  recruit(G.turn,pick.row);
+}
+function scheduleBot(){
+  if(!C.isHost)return;
+  clearTimeout(botTimer);
+  if(!H||H.phase!=="playing")return;
+  var G=H.game;if(!G||G.finished)return;
+  var seat=G.pending?G.pending.seat:G.turn;
+  if(isBotControlled(seat))botTimer=setTimeout(botStep,C.solo?650:900);
+}
+function makeView(forSeat){
+  if(!H)return null;
+  var v={phase:H.phase,settings:clone(H.settings),log:H.log.slice(),countdownEnd:H.countdownEnd,
+         seats:H.seats.map(function(s){return{name:s.name,isBot:s.isBot,connected:s.connected,ready:s.ready};}),
+         code:C.code,solo:C.solo,mySeat:forSeat,game:null};
+  if(H.game){
+    var G=H.game;
+    v.game={players:clone(G.players),row:clone(G.row),deckCount:G.deck.length,turn:G.turn,first:G.first,
+            pending:G.pending?clone(G.pending):null,finished:G.finished,
+            scores:G.scores?clone(G.scores):null,winners:G.winners||null,lastEvent:G.lastEvent};
+  }
+  return v;
+}
+function afterChange(){
+  if(!C.isHost)return;
+  C.view=makeView(0);C.mySeat=0;
+  Object.keys(conns).forEach(function(pid){
+    var c=conns[pid];
+    try{c.conn.send({t:"state",view:makeView(c.seat)});}catch(e){}
+  });
+  render();scheduleBot();
+}
+function hostHandleAction(seat,msg){
+  if(!H)return;
+  if(msg.t==="ready"&&H.phase==="lobby"){
+    H.seats[seat].ready=!!msg.ready;checkCountdown();afterChange();
+  }else if(msg.t==="recruit"){recruit(seat,msg.row);}
+  else if(msg.t==="chooseBuilding"){chooseBuilding(seat,msg.job);}
+  else if(msg.t==="heal"){healChoice(seat,!!msg.doHeal);}
+  else if(msg.t==="healBuilding"){healBuilding(seat,msg.job);}
+}
+function sendAction(msg){
+  if(C.isHost)hostHandleAction(0,msg);
+  else if(C.conn){try{C.conn.send(msg);}catch(e){}}
+}
+function readyConditions(){
+  if(!H||H.phase!=="lobby")return false;
+  var humans=H.seats.filter(function(s){return!s.isBot;});
+  if(!humans.length||!humans.every(function(s){return s.ready&&s.connected;}))return false;
+  if(H.settings.botFill)return true;
+  return H.seats.length>=H.settings.playerCount;
+}
+function checkCountdown(){
+  if(readyConditions()){
+    if(!H.countdownEnd){H.countdownEnd=Date.now()+3000;
+      clearInterval(countTimer);
+      countTimer=setInterval(function(){
+        if(!H||!H.countdownEnd){clearInterval(countTimer);return;}
+        if(Date.now()>=H.countdownEnd){clearInterval(countTimer);H.countdownEnd=0;
+          if(readyConditions()){startGameState();afterChange();}else afterChange();}
+        else if(C.isHost){C.view=makeView(0);render();}
+      },200);
+    }
+  }else{H.countdownEnd=0;clearInterval(countTimer);}
+}
+function resetReady(){H.seats.forEach(function(s){s.ready=false;});H.countdownEnd=0;clearInterval(countTimer);}
+function makeCode(){var ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";
+  for(var i=0;i<5;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s;}
+function cleanupPeer(){try{if(C.peer)C.peer.destroy();}catch(e){}C.peer=null;C.conn=null;conns={};}
+function goHome(msg){
+  clearTimeout(botTimer);clearInterval(countTimer);cleanupPeer();
+  H=null;C.view=null;C.screen="home";C.isHost=false;C.solo=false;C.code="";C.busy=false;
+  C.selRow=-1;C.modal=null;C.confirm=null;C.error=msg||"";render();
+}
+function createRoom(){
+  var name=(C.name||"").trim()||"玩家";
+  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+  cleanupPeer();C.busy=true;C.error="";render();
+  tryOpenHostPeer(name,makeCode(),0);
+}
+function tryOpenHostPeer(name,code,attempt){
+  var peer=new Peer(PEER_PREFIX+code.toLowerCase());C.peer=peer;
+  peer.on("open",function(){
+    if(C.peer!==peer)return;
+    C.isHost=true;C.solo=false;C.code=code;C.busy=false;C.screen="room";
+    H=newHostState(name,{playerCount:C.homeCount,difficulty:C.homeDiff,botFill:true});
+    afterChange();
+  });
+  peer.on("connection",function(conn){if(C.peer===peer&&H)hostOnConnection(conn);});
+  peer.on("error",function(err){
+    if(C.peer!==peer)return;
+    if(err&&err.type==="unavailable-id"&&attempt<5){try{peer.destroy();}catch(e){}
+      tryOpenHostPeer(name,makeCode(),attempt+1);return;}
+    C.busy=false;C.error="建立房間失敗，請檢查網路後再試一次。";cleanupPeer();render();
+  });
+}
+function hostOnConnection(conn){
+  conn.on("data",function(d){
+    if(!d)return;
+    if(d.t==="hello"){
+      var name=String(d.name||"玩家").trim().slice(0,12)||"玩家";
+      var idx=-1;
+      H.seats.forEach(function(s,i){if(!s.isBot&&s.name===name&&!s.connected)idx=i;});
+      if(idx>=0){
+        H.seats[idx].connected=true;H.seats[idx].connId=conn.peer;
+        conns[conn.peer]={conn:conn,seat:idx};
+        logMsg("<b>"+esc(name)+"</b> 重新連線，回到座位。");
+        try{conn.send({t:"state",view:makeView(idx)});}catch(e){}
+        afterChange();return;
+      }
+      if(H.seats.some(function(s){return!s.isBot&&s.name===name&&s.connected;})){
+        try{conn.send({t:"reject",msg:"這個名字已經有人在用了，請換一個名字再加入。"});}catch(e){}return;
+      }
+      if(H.phase!=="lobby"){
+        try{conn.send({t:"reject",msg:"這局已經開始了。斷線的玩家請用原本的名字重新加入。"});}catch(e){}return;
+      }
+      if(H.seats.filter(function(s){return!s.isBot;}).length>=H.settings.playerCount){
+        try{conn.send({t:"reject",msg:"房間人數已滿，無法加入。"});}catch(e){}return;
+      }
+      H.seats.push(newSeat(name,false,conn.peer));
+      conns[conn.peer]={conn:conn,seat:H.seats.length-1};
+      resetReady();checkCountdown();
+      try{conn.send({t:"state",view:makeView(H.seats.length-1)});}catch(e){}
+      afterChange();return;
+    }
+    var c=conns[conn.peer];if(c)hostHandleAction(c.seat,d);
+  });
+  conn.on("close",function(){hostOnDisconnect(conn.peer);});
+  conn.on("error",function(){hostOnDisconnect(conn.peer);});
+}
+function hostOnDisconnect(peerId){
+  var c=conns[peerId];if(!c)return;delete conns[peerId];
+  var s=H&&H.seats[c.seat];if(!s)return;
+  s.connected=false;
+  if(H.phase==="lobby"){s.ready=false;checkCountdown();}
+  else logMsg("<b>"+esc(s.name)+"</b> 斷線，由機器人暫時接手；用同名重新加入可回到座位。");
+  afterChange();
+}
+function joinRoom(code){
+  var name=(C.name||"").trim()||"玩家";
+  code=String(code||"").trim().toUpperCase();
+  if(code.length<4){C.error="請輸入房間碼。";render();return;}
+  if(typeof Peer==="undefined"){C.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+  cleanupPeer();C.busy=true;C.error="";render();
+  var peer=new Peer();C.peer=peer;
+  var timer=setTimeout(function(){
+    if(C.peer!==peer)return;
+    C.busy=false;C.error="找不到這個房間，請確認房間碼是否正確、房主頁面是否還開著。";
+    cleanupPeer();render();
+  },12000);
+  peer.on("open",function(){
+    if(C.peer!==peer)return;
+    var conn=peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
+    C.conn=conn;
+    conn.on("open",function(){try{conn.send({t:"hello",name:name});}catch(e){}});
+    conn.on("data",function(d){
+      if(!d)return;
+      if(d.t==="state"){clearTimeout(timer);C.busy=false;C.isHost=false;C.solo=false;
+        C.code=code;C.screen="room";C.view=d.view;C.mySeat=d.view.mySeat;render();}
+      else if(d.t==="reject"){clearTimeout(timer);C.busy=false;C.error=d.msg;cleanupPeer();render();}
+      else if(d.t==="hostLeft"){clearTimeout(timer);goHome("房主已離開，房間關閉。");}
+    });
+    conn.on("close",function(){if(C.screen==="room"&&!C.isHost)goHome("與房主的連線已中斷。請用同一個名字和房間碼重新加入。");});
+  });
+  peer.on("error",function(err){
+    if(C.peer!==peer)return;
+    clearTimeout(timer);C.busy=false;
+    C.error=(err&&err.type==="peer-unavailable")
+      ?"找不到這個房間，請確認房間碼是否正確、房主頁面是否還開著。"
+      :"連線失敗，請檢查網路後再試一次。";
+    cleanupPeer();render();
+  });
+}
+function quickSolo(){
+  var name=(C.name||"").trim()||"玩家";
+  cleanupPeer();
+  C.isHost=true;C.solo=true;C.code="";C.screen="room";C.error="";
+  H=newHostState(name,{playerCount:C.homeCount,difficulty:C.homeDiff,botFill:true});
+  startGameState();afterChange();
+}
+function leaveRoom(){
+  if(C.isHost&&!C.solo){
+    Object.keys(conns).forEach(function(pid){try{conns[pid].conn.send({t:"hostLeft"});}catch(e){}});
+  }
+  goHome("");
+}
+function abortToLobby(){
+  if(!C.isHost||!H)return;
+  if(C.solo){goHome("");return;}
+  clearTimeout(botTimer);
+  H.seats=H.seats.filter(function(s){return!s.isBot;});
+  H.game=null;H.phase="lobby";H.log=[];resetReady();
+  afterChange();
+}
+function rematch(){
+  if(!C.isHost||!H)return;
+  H.seats=H.seats.filter(function(s){return!s.isBot;});
+  H.game=null;H.phase="lobby";resetReady();
+  if(C.solo)startGameState();
+  afterChange();
+}
+function diffName(d){var f=DIFFS.filter(function(x){return x[0]===d;})[0];return f?f[1]:d;}
+function segHTML(kind,options,current){
+  return '<div class="seg">'+options.map(function(o){
+    return '<button data-act="'+kind+'" data-v="'+o[0]+'" class="'+(String(current)===String(o[0])?"on":"")+'">'+o[1]+"</button>";
+  }).join("")+"</div>";
+}
+function rulesHTML(){
+  var rows=BLD.map(function(b){
+    return '<div><span class="dot" style="background:'+b.color+'">'+b.icon+"</span><b>"+b.id+" "+b.name+"</b>（"+b.job+"）"+b.eff+(b.bonus?"；多數獎勵 "+b.bonus+" 元":"")+"</div>";
+  }).join("");
+  return '<div class="card rules"><h2>遊戲規則（A 面）</h2>'+
+  "<p>2～4 人。每人一排 8 棟建築，起始有 <b>5 名幫手</b>（上限 5，回合結束超額每名換 1 元）。中央翻開 <b>6 張招募列</b>，輪到你時選一張鄉民：離牌庫最遠的第 1 張免費，選第 k 張要付 k−1 名幫手，依序放在前面每張牌上 1 名；拿走鄉民的同時，也拿走他身上站著的幫手。右邊的牌左移補位，牌庫翻新牌到最右。雙職業鄉民自己選一棟建築派駐。每人招募 <b>12 名</b>後結束。</p>"+
+  '<div class="bldTable">'+rows+"</div>"+
+  "<p><b>結算：</b>金錢 ＋ 有人駐守的建築種類數平方（醫院不算）＋ 每棟建築人數最多者的多數獎勵（並列全額）− 醫院傷患每名 1 元。最高分獲勝，平手比幫手數，再平手並列。</p>"+
+  '<p class="note">網頁版牌庫組成（假設標示）：總牌數＝12×人數＋6。牌庫 1 依人數使用 2 人 6 張／3 人 14 張／4 人 26 張、其餘移出，疊在牌庫 2 之上；牌庫 2 全部使用。雙職業牌在牌庫 2 較多，職業分布平衡生成。多數獎勵全員 0 人時不發放。</p></div>';
+}
+function renderHome(){
+  return '<div class="hero"><div class="crown">♛</div><h1>陛下</h1>'+
+  '<div class="sub">招募鄉民、建設王國、派騎士出征——成為最富足的君主</div>'+
+  '<div class="tag">2～4 人 ・ 房間碼連線免帳號 ・ 可加機器人</div></div>'+
+  (C.error?'<div class="err">'+esc(C.error)+"</div>":"")+
+  '<div class="homeGrid">'+
+    '<div class="card"><h2>建立房間 / 快速單人</h2>'+
+    '<label class="f">你的名字</label><input type="text" id="nameInput" maxlength="12" placeholder="輸入名字" value="'+esc(C.name)+'">'+
+    '<label class="f">遊戲人數</label>'+segHTML("homeCount",[[2,"2 人"],[3,"3 人"],[4,"4 人"]],C.homeCount)+
+    '<label class="f">機器人難度</label>'+segHTML("homeDiff",DIFFS,C.homeDiff)+
+    '<button class="bigBtn" data-act="create" '+(C.busy?"disabled":"")+">"+(C.busy?"建立中…":"建立房間")+"</button>"+
+    '<button class="ghostBtn" data-act="solo">快速單人測試（機器人補滿）</button>'+
+    '<p style="color:var(--mut);font-size:13px;line-height:1.6">朋友開同一個連結、輸入房間碼就能加入，不用帳號。房主的頁面在遊戲中要保持開啟。</p></div>'+
+    '<div class="card"><h2>加入房間</h2>'+
+    '<label class="f">房間碼</label><input type="text" id="codeInput" maxlength="8" placeholder="例如 AB3K7" style="text-transform:uppercase;letter-spacing:.2em">'+
+    '<button class="bigBtn" data-act="join" '+(C.busy?"disabled":"")+">"+(C.busy?"連線中…":"加入房間")+"</button>"+
+    '<p style="color:var(--mut);font-size:13px;line-height:1.6">斷線了？用同一個名字和房間碼重新加入，就能回到原本的座位。</p></div>'+
+  "</div>"+rulesHTML();
+}
+function renderLobby(v){
+  var n=v.settings.playerCount;
+  var seatHTML=v.seats.map(function(s,i){
+    return '<div class="seatRow"><div class="avatar" style="background:'+AV_COLORS[i%4]+'">'+esc(s.name.charAt(0))+"</div>"+
+    '<div><div class="nm">'+esc(s.name)+(i===v.mySeat?"（你）":"")+(i===0?" ・ 房主":"")+'</div>'+
+    '<div class="st"><span class="connDot'+(s.connected?"":" off")+'"></span>'+(s.connected?"已連線":"已斷線")+"</div></div>"+
+    '<span class="readyTag'+(s.ready?" on":"")+'">'+(s.ready?"已準備":"未準備")+"</span></div>";
+  }).join("");
+  for(var i=0;i<n-v.seats.length;i++){
+    seatHTML+='<div class="seatRow"><div class="avatar" style="background:#3a4266">?</div><div><div class="nm">'+
+      (v.settings.botFill?"機器人補位":"等待玩家加入")+'</div><div class="st">'+
+      (v.settings.botFill?"開始時由機器人（"+diffName(v.settings.difficulty)+"）補上":"朋友輸入房間碼加入")+"</div></div></div>";
+  }
+  var me=v.seats[v.mySeat];
+  var remain=v.countdownEnd?Math.max(0,Math.ceil((v.countdownEnd-Date.now())/1000)):0;
+  var hostCtl="";
+  if(C.isHost){
+    hostCtl='<label class="f">遊戲人數</label>'+segHTML("setCount",[[2,"2 人"],[3,"3 人"],[4,"4 人"]],n)+
+    '<label class="f">機器人難度</label>'+segHTML("setDiff",DIFFS,v.settings.difficulty)+
+    '<label class="f">機器人補位</label>'+segHTML("setBotFill",[["1","開啟補位"],["0","只等真人"]],v.settings.botFill?"1":"0");
+  }
+  return '<div class="hero" style="padding-top:10px"><div class="crown">♛</div><h1 style="font-size:36px">陛下</h1></div>'+
+  '<div class="card" style="max-width:640px;margin:0 auto">'+
+  '<div style="text-align:center;color:var(--mut)">房間碼（朋友輸入這組加入）</div>'+
+  '<div class="roomCode">'+esc(v.code||C.code)+"</div>"+
+  '<div style="text-align:center;color:var(--mut);font-size:13px;margin-bottom:14px">房主頁面請保持開啟；全員準備後 3 秒開始，可隨時取消準備</div>'+
+  seatHTML+hostCtl+
+  (remain?'<div class="countBig">'+remain+" 秒後開始…</div>":"")+
+  (me?'<button class="bigBtn" data-act="ready">'+(me.ready?"取消準備":"準備好了")+"</button>":"")+
+  '<button class="ghostBtn" data-act="leaveAsk">離開房間</button></div>'+rulesHTML();
+}
+function miniChips(p){
+  var h="";
+  for(var b=1;b<=7;b++){var n=p.buildings[b].length;
+    h+='<span class="chip'+(n?"":" zero")+'"><span class="dot" style="background:'+bld(b).color+'">'+bld(b).icon+"</span>×"+n+"</span>";}
+  h+='<span class="chip'+(p.hospital.length?"":" zero")+'"><span class="dot" style="background:'+bld(8).color+'">醫</span>×'+p.hospital.length+"</span>";
+  return '<div class="miniChips">'+h+"</div>";
+}
+function renderGame(v){
+  var G=v.game,me=G.players[v.mySeat];
+  var myTurn=G.turn===v.mySeat&&!G.finished;
+  var phase,desc;
+  if(G.finished){phase="結算";desc=G.lastEvent;}
+  else if(G.pending){
+    phase=G.pending.step==="heal"?"女巫治療":G.pending.step==="healBuilding"?"傷患回建築":"選擇建築";
+    desc=G.players[G.pending.seat].name+"："+G.lastEvent;
+  }else{
+    phase=myTurn?"輪到你招募":"等待 "+G.players[G.turn].name;
+    desc=(v.solo?"快速單人測試":("房間 "+v.code))+" ・ "+G.players.length+" 人 ・ 機器人難度："+diffName(v.settings.difficulty)+" ・ 牌庫剩 "+G.deckCount+" 張";
+  }
+  var html='<div class="topbar"><div class="roundBox"><div class="t">已招募</div><div class="n">'+(me?me.recruited:0)+'<small style="font-size:16px;color:var(--mut)">/12</small></div></div>'+
+    '<div class="phaseBox"><div class="ph">'+esc(phase)+'</div><div class="ds">'+esc(desc)+"</div></div></div>";
+  var players=G.players.map(function(p,i){
+    var s=v.seats[i];
+    return '<button class="pRow'+(G.turn===i&&!G.finished?" turn":"")+'" data-act="viewPlayer" data-v="'+i+'">'+
+    '<span class="pTop"><span class="avatar" style="background:'+AV_COLORS[i%4]+'">'+esc(p.name.charAt(0))+'</span>'+
+    '<span class="pill">'+p.money+' <small>元</small> ｜ '+p.recruited+'<small>/12 名</small></span></span>'+
+    '<div class="pName">'+esc(p.name)+(i===v.mySeat?"（你）":"")+(p.isBot?"（機器人）":"")+
+    (s&&!p.isBot?' <span class="connDot'+(s.connected?"":" off")+'"></span><span class="pMeta">'+(s.connected?"連線中":"斷線・機器人接手")+"</span>":"")+"</div>"+
+    '<div class="pMeta">幫手 '+p.meeple+" 名 ・ 點看他的王國</div>"+miniChips(p)+"</button>";
+  }).join("");
+  var canPick=myTurn&&!G.pending;
+  var row=G.row.map(function(slot,i){
+    var card=slot.card;
+    var bg=card.jobs.length===1?bld(card.jobs[0]).color:("linear-gradient(135deg,"+bld(card.jobs[0]).color+" 50%,"+bld(card.jobs[1]).color+" 50%)");
+    var afford=me&&me.meeple>=i;
+    return '<button class="rcard'+(C.selRow===i?" sel":"")+'" style="background:'+bg+'" data-act="pickRow" data-v="'+i+'" '+
+      ((canPick&&afford)?"":"disabled")+">"+
+      (slot.meeples?'<span class="onMeeple">幫手 ×'+slot.meeples+"</span>":"")+
+      '<span class="era">時代 '+card.era+" ・ 第 "+(i+1)+" 張</span>"+
+      '<span class="faces">'+card.jobs.map(function(j){return '<span class="face" style="color:'+bld(j).color+'">'+bld(j).icon+"</span>";}).join("")+"</span>"+
+      '<span class="jname">'+card.jobs.map(function(j){return bld(j).job;}).join("／")+"</span>"+
+      '<span class="jsub">'+card.jobs.map(function(j){return bld(j).name;}).join(" 或 ")+"</span>"+
+      '<span class="costBadge'+(i===0?" free":"")+'">'+(i===0?"免費":"付 "+i+" 名幫手")+"</span></button>";
+  }).join("");
+  var center='<div class="msg">'+esc(G.lastEvent)+'</div><div class="rowGrid">'+row+"</div>"+
+    '<div class="deckInfo">招募列（左邊最遠離牌庫）・ 牌庫剩 '+G.deckCount+" 張 ・ 選右邊的牌要把幫手放在前面每張牌上</div>"+
+    '<div class="logBox">'+v.log.map(function(l){return "<div>"+l+"</div>";}).join("")+"</div>";
+  var actions="";
+  if(G.finished){
+    actions='<button class="actBtn primary" data-act="rematch"><span class="tt">'+(C.isHost?(v.solo?"再來一局":"回到準備室"):"等待房主")+"</span></button>";
+  }else if(G.pending&&G.pending.seat===v.mySeat){
+    if(G.pending.step==="building"){
+      actions=G.pending.card.jobs.map(function(j){
+        return '<button class="actBtn" data-act="chooseBuilding" data-v="'+j+'"><span class="ic" style="background:'+bld(j).color+'">'+bld(j).icon+'</span><span><span class="tt">派去'+bld(j).name+'</span><br><span class="ss">'+bld(j).eff+"</span></span></button>";
+      }).join("");
+    }else if(G.pending.step==="heal"){
+      var hurt=me.hospital[me.hospital.length-1];
+      actions='<button class="actBtn" data-act="heal" data-v="1"><span class="ic" style="background:'+bld(3).color+'">巫</span><span><span class="tt">治癒傷患</span><br><span class="ss">'+hurt.jobs.map(function(j){return bld(j).job;}).join("／")+" 回到建築（不觸發效果）</span></span></button>"+
+      '<button class="actBtn" data-act="heal" data-v="0"><span class="ic">✕</span><span><span class="tt">不治療</span><br><span class="ss">傷患留在醫院，結束 −1 元</span></span></button>';
+    }else if(G.pending.step==="healBuilding"){
+      actions=G.pending.healCard.jobs.map(function(j){
+        return '<button class="actBtn" data-act="healBuilding" data-v="'+j+'"><span class="ic" style="background:'+bld(j).color+'">'+bld(j).icon+'</span><span><span class="tt">回'+bld(j).name+'</span><br><span class="ss">治癒後派駐於此</span></span></button>';
+      }).join("");
+    }
+  }else if(canPick){
+    if(C.selRow>=0&&G.row[C.selRow]){
+      var slot=G.row[C.selRow];
+      actions='<button class="actBtn primary" data-act="confirmRecruit"><span class="tt">招募 '+slot.card.jobs.map(function(j){return bld(j).job;}).join("／")+
+        (C.selRow?"（付 "+C.selRow+" 幫手）":"（免費）")+"</span></button>"+
+        '<button class="actBtn" data-act="clearSel"><span class="ic">↩</span><span><span class="tt">重新選擇</span><br><span class="ss">還沒招募，可以改選別張</span></span></button>';
+    }else{
+      actions='<button class="actBtn" disabled><span class="ic">選</span><span><span class="tt">點一張招募列的牌</span><br><span class="ss">你有 '+me.meeple+" 名幫手，最多選到第 "+Math.min(6,me.meeple+1)+" 張</span></span></button>";
+    }
+  }else{
+    actions='<button class="actBtn" disabled><span class="ic">候</span><span><span class="tt">等待其他玩家</span><br><span class="ss">輪到你時招募列會亮起來</span></span></button>';
+  }
+  actions+='<div class="actRow">'+(C.isHost?'<button class="smallBtn" data-act="abortAsk">中止遊戲</button>':"")+
+    '<button class="smallBtn" data-act="leaveAsk">離開</button></div>';
+  html+='<div class="board"><div class="players">'+players+'</div><div class="centerCol">'+center+
+        '</div><div class="actions">'+actions+"</div></div>";
+  if(G.finished&&G.scores){
+    var sorted=G.scores.slice().sort(function(a,b){return b.total-a.total||b.meeple-a.meeple;});
+    html+='<div class="card" style="margin-top:16px"><h2>最終結算</h2><table class="score"><tr><th>玩家</th><th>金錢</th><th>多樣性</th><th>多數獎勵</th><th>醫院</th><th>總分</th></tr>'+
+    sorted.map(function(s){
+      var win=G.winners&&G.winners.indexOf(s.seat)>=0;
+      return "<tr><td>"+esc(s.name)+(win?'<span class="winTag">陛下</span>':"")+"</td><td>"+s.money+"</td><td>"+s.types+" 種 → "+s.diversity+
+      "</td><td>"+s.majority+(s.majorityDetail.length?'<div style="font-size:12px;color:var(--mut)">'+s.majorityDetail.join("、")+"</div>":"")+
+      "</td><td>−"+s.hospital+"</td><td style='font-size:20px;font-weight:900;color:var(--gold2)'>"+s.total+"</td></tr>";
+    }).join("")+"</table></div>";
+  }
+  if(me)html+=kingdomHTML(me,"你的王國",v.mySeat,true);
+  return html;
+}
+function kingdomHTML(p,title,seat,isMe){
+  var types=0;for(var b=1;b<=7;b++)if(p.buildings[b].length)types++;
+  var cells=BLD.map(function(meta){
+    var cards=meta.id===8?p.hospital:p.buildings[meta.id];
+    var minis=cards.map(function(card){
+      return '<span class="mini'+(meta.id===8?" hurt":"")+'" style="background:'+meta.color+'" title="'+
+        card.jobs.map(function(j){return bld(j).job;}).join("／")+'">'+meta.icon+
+        (card.jobs.length>1?"<small>"+card.jobs.map(function(j){return bld(j).icon;}).join("·")+"</small>":"")+"</span>";
+    }).join("");
+    return '<button class="bld" data-act="viewBuilding" data-v="'+seat+":"+meta.id+'">'+
+      '<div class="bh" style="background:'+meta.color+'"><div class="bn">'+meta.id+" "+meta.name+'</div><div class="bj">'+meta.job+"</div></div>"+
+      '<div class="stack"><div class="miniCards">'+(minis||'<span class="emptySlot">尚無人手</span>')+"</div>"+
+      '<div class="bCount">× '+cards.length+"</div></div>"+
+      '<div class="bEff">'+meta.eff+"</div>"+
+      (meta.bonus?'<div class="bBonus">人數最多 +'+meta.bonus+" 元</div>":'<div class="bBonus">每名傷患 −1 元</div>')+"</button>";
+  }).join("");
+  return '<div class="kingdom"><div class="kHead"><span class="kt">'+esc(title)+'</span>'+
+    '<span class="kStat">'+p.money+' <small>元</small></span>'+
+    '<span class="kStat">幫手 '+p.meeple+' <small>/ 5</small></span>'+
+    '<span class="kStat">已招募 '+p.recruited+' <small>/ 12 名</small></span>'+
+    '<span class="kStat">'+types+' <small>種建築有人（多樣性 '+(types*types)+' 分）</small></span></div>'+
+    '<div class="kSub">'+(isMe?"這是你買下的每一張牌：疊在各建築下，雙職業牌會標出兩種職業。點建築可看全部名單。":"點建築可看全部名單。")+"</div>"+
+    '<div class="kGrid">'+cells+"</div></div>";
+}
+function modalHTML(){
+  if(C.confirm){
+    var c=C.confirm;
+    return '<div class="modalBg"><div class="modal"><h3>'+esc(c.title)+'</h3><p style="line-height:1.7;color:var(--mut)">'+esc(c.body)+'</p>'+
+    '<div class="rowBtns"><button class="smallBtn" data-act="confirmNo">取消</button>'+
+    '<button class="smallBtn" data-act="confirmYes" style="background:var(--red);border-color:var(--red);color:#fff;font-weight:900">'+esc(c.yes)+"</button></div></div></div>";
+  }
+  if(!C.modal||!C.view||!C.view.game)return "";
+  var G=C.view.game,m=C.modal;
+  if(m.type==="building"){
+    var p=G.players[m.seat],meta=bld(m.bld);
+    var cards=m.bld===8?p.hospital:p.buildings[m.bld];
+    var items=cards.length?cards.map(function(card){
+      return '<div class="ownItem"><span class="dot" style="background:'+meta.color+'">'+meta.icon+"</span>"+
+      "<span>"+card.jobs.map(function(j){return bld(j).job+"（"+bld(j).name+"）";}).join("／")+
+      (card.jobs.length>1?" — 雙職業，派駐在"+meta.name:"")+
+      ' <span style="color:var(--mut);font-size:12px">時代 '+card.era+"</span></span></div>";
+    }).join(""):'<p style="color:var(--mut)">這棟建築目前沒有人手。</p>';
+    return '<div class="modalBg" data-act="closeModalBg"><div class="modal"><h3>'+esc(p.name)+" 的 "+meta.id+" "+meta.name+"（× "+cards.length+"）</h3>"+
+    '<p style="color:var(--mut);line-height:1.6">'+meta.eff+(meta.bonus?"；人數最多獎勵 "+meta.bonus+" 元。":"")+'</p><div class="ownList">'+items+"</div>"+
+    '<div class="rowBtns"><button class="smallBtn" data-act="closeModal">關閉</button></div></div></div>';
+  }
+  if(m.type==="player"){
+    var p2=G.players[m.seat];
+    return '<div class="modalBg" data-act="closeModalBg"><div class="modal" style="max-width:760px"><h3>'+esc(p2.name)+" 的王國</h3>"+
+    kingdomHTML(p2,p2.name,m.seat,m.seat===C.view.mySeat)+
+    '<div class="rowBtns"><button class="smallBtn" data-act="closeModal">關閉</button></div></div></div>';
+  }
+  return "";
+}
+function render(){
+  var app=document.getElementById("app");if(!app)return;
+  var nameEl=document.getElementById("nameInput");
+  if(nameEl)C.name=nameEl.value;
+  var html;
+  if(C.screen==="home"||!C.view)html=renderHome();
+  else if(C.view.phase==="lobby")html=renderLobby(C.view);
+  else html=renderGame(C.view);
+  app.innerHTML=html+modalHTML();
+}
+function onClick(e){
+  var el=e.target.closest?e.target.closest("[data-act]"):null;
+  if(!el)return;
+  var act=el.getAttribute("data-act"),v=el.getAttribute("data-v");
+  if(act==="closeModalBg"&&e.target!==el)return;
+  var nameEl=document.getElementById("nameInput");
+  if(nameEl)C.name=nameEl.value;
+  switch(act){
+    case "homeCount":C.homeCount=parseInt(v,10);render();break;
+    case "homeDiff":C.homeDiff=v;render();break;
+    case "create":createRoom();break;
+    case "solo":quickSolo();break;
+    case "join":{var ce=document.getElementById("codeInput");joinRoom(ce?ce.value:"");break;}
+    case "setCount":if(C.isHost&&H){var n=parseInt(v,10);
+      if(H.seats.filter(function(s){return!s.isBot;}).length<=n){
+        H.settings.playerCount=n;resetReady();checkCountdown();afterChange();}}break;
+    case "setDiff":if(C.isHost&&H){H.settings.difficulty=v;resetReady();checkCountdown();afterChange();}break;
+    case "setBotFill":if(C.isHost&&H){H.settings.botFill=(v==="1");resetReady();checkCountdown();afterChange();}break;
+    case "ready":{var me=C.view&&C.view.seats[C.view.mySeat];
+      if(me)sendAction({t:"ready",ready:!me.ready});break;}
+    case "pickRow":C.selRow=parseInt(v,10);render();break;
+    case "clearSel":C.selRow=-1;render();break;
+    case "confirmRecruit":if(C.selRow>=0){var r=C.selRow;C.selRow=-1;sendAction({t:"recruit",row:r});}break;
+    case "chooseBuilding":sendAction({t:"chooseBuilding",job:parseInt(v,10)});break;
+    case "heal":sendAction({t:"heal",doHeal:v==="1"});break;
+    case "healBuilding":sendAction({t:"healBuilding",job:parseInt(v,10)});break;
+    case "viewBuilding":{var parts=v.split(":");C.modal={type:"building",seat:parseInt(parts[0],10),bld:parseInt(parts[1],10)};render();break;}
+    case "viewPlayer":C.modal={type:"player",seat:parseInt(v,10)};render();break;
+    case "closeModal":case "closeModalBg":C.modal=null;render();break;
+    case "abortAsk":C.confirm={title:"中止這局遊戲？",body:"所有玩家會回到準備室，本局進度清除。",yes:"中止遊戲",fn:"abort"};render();break;
+    case "leaveAsk":C.confirm={title:"離開房間？",
+      body:C.isHost&&!C.solo?"你是房主，離開後房間會關閉，其他玩家也會被送回首頁。":"離開後可用同一個名字和房間碼重新加入，回到原本座位。",
+      yes:"離開",fn:"leave"};render();break;
+    case "confirmNo":C.confirm=null;render();break;
+    case "confirmYes":{var fn=C.confirm&&C.confirm.fn;C.confirm=null;
+      if(fn==="abort")abortToLobby();else if(fn==="leave")leaveRoom();else render();break;}
+    case "rematch":if(C.isHost)rematch();break;
+  }
+}
+if(typeof document!=="undefined"&&document.getElementById&&document.getElementById("app")){
+  document.addEventListener("click",onClick);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+      if(document.activeElement&&document.activeElement.id==="codeInput"){
+        joinRoom(document.getElementById("codeInput").value);}
+      else if(document.activeElement&&document.activeElement.id==="nameInput"&&C.screen==="home"){createRoom();}
+    }
+    if(e.key==="Escape"){C.modal=null;C.confirm=null;render();}
+  });
+  render();
+  setInterval(function(){
+    if(C.view&&C.view.phase==="lobby"&&C.view.countdownEnd&&!C.isHost)render();
+  },300);
+}
+function simulateBotGame(playerCount,difficulty){
+  var saveH=H,saveHost=C.isHost,saveSolo=C.solo;
+  C.isHost=false;C.solo=true;
+  H=newHostState("模擬",{playerCount:playerCount,difficulty:difficulty,botFill:true});
+  H.seats[0].isBot=true;
+  startGameState();
+  var steps=0,totalCards=12*playerCount+6;
+  while(!H.game.finished&&steps<2000){botStep();steps++;}
+  var G=H.game,inKingdom=0;
+  G.players.forEach(function(p){inKingdom+=totalInKingdom(p)+p.hospital.length;});
+  var result={finished:G.finished,steps:steps,recruited:G.players.map(function(p){return p.recruited;}),
+    rowLeft:G.row.length,deckLeft:G.deck.length,inKingdom:inKingdom,
+    accounted:inKingdom+G.row.length+G.deck.length,totalCards:totalCards,
+    scores:G.scores?G.scores.map(function(s){return s.total;}):null,
+    meeples:G.players.map(function(p){return p.meeple;})};
+  H=saveH;C.isHost=saveHost;C.solo=saveSolo;
+  return result;
+}
+if(typeof window!=="undefined")window.__BX={simulateBotGame:simulateBotGame,buildDeck:buildDeck};
+</script>
+</body>
+</html>
