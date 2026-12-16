@@ -121,6 +121,15 @@ table.score th,table.score td{padding:9px 6px;text-align:center;border-bottom:1p
 table.score th{color:var(--mut);font-size:13px}
 table.score td:first-child{text-align:left;font-weight:900}
 .winTag{background:var(--gold);color:#3a2a05;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;margin-left:6px}
+.mixGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mixRow{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:7px 10px}
+.mixRow .dot{margin:0}
+.mixName{font-weight:800;font-size:14px;flex:1;min-width:0}
+.mixRow .seg{flex:none}
+.mixRow .seg button{flex:none;min-width:46px;min-height:38px;padding:6px 10px}
+.sideTag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.65);font-size:11px;font-weight:900;vertical-align:2px}
+.sideSummary{text-align:center;color:var(--gold2);font-size:13px;font-weight:800;line-height:1.6;margin:2px 0 10px}
+@media(max-width:640px){.mixGrid{grid-template-columns:1fr}}
 @media(max-width:1020px){.board{grid-template-columns:1fr}.players{flex-direction:row;flex-wrap:wrap}.pRow{flex:1 1 200px}.actions{flex-direction:row;flex-wrap:wrap}.actBtn{flex:1 1 220px}.actRow{flex:1 1 220px}.kGrid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:640px){.homeGrid{grid-template-columns:1fr}.hero h1{font-size:40px}.rowGrid{grid-template-columns:repeat(3,1fr)}.rcard{min-height:150px}.face{width:44px;height:44px;font-size:23px}.kGrid{grid-template-columns:repeat(2,1fr)}.roundBox .n{font-size:24px}}
 </style>
@@ -130,20 +139,43 @@ table.score td:first-child{text-align:left;font-weight:900}
 <script>
 "use strict";
 var BLD=[
- {id:1,name:"磨坊",job:"農夫",icon:"農",color:"#e07b24",bonus:10,eff:"每位農夫 +2 元"},
- {id:2,name:"釀酒廠",job:"釀酒師",icon:"酒",color:"#8a5a33",bonus:11,eff:"每位釀酒師 +2 元、+1 幫手；有農夫者各 +2 元"},
- {id:3,name:"女巫寮",job:"女巫",icon:"巫",color:"#3f9e4d",bonus:12,eff:"治癒 1 名傷患回建築；農夫+釀酒師+女巫每位 +2 元"},
- {id:4,name:"瞭望塔",job:"守衛",icon:"守",color:"#2f6fd0",bonus:13,eff:"守衛+騎士+酒館老闆每位 +2 元；守衛數＝防禦"},
- {id:5,name:"軍營",job:"騎士",icon:"騎",color:"#cf3a3a",bonus:14,eff:"先攻擊防禦不足者（最左人手進醫院）；每位騎士 +3 元"},
- {id:6,name:"酒館",job:"酒館老闆",icon:"店",color:"#d9a514",bonus:15,eff:"每位老闆 +4 元；有釀酒師者各 +3 元"},
- {id:7,name:"皇宮",job:"貴族",icon:"貴",color:"#7b4bb5",bonus:16,eff:"每位貴族 +5 元、+1 幫手"},
- {id:8,name:"醫院",job:"傷患",icon:"醫",color:"#5d6470",bonus:0,eff:"傷患在此休養，結束每名 −1 元"}
+ {id:1,name:"磨坊",job:"農夫",icon:"農",color:"#e07b24",bonus:10,eff:"每位農夫 +2 元",bonusB:14,effB:"每位農夫 +2 元；所有有女巫者各 +3 元"},
+ {id:2,name:"釀酒廠",job:"釀酒師",icon:"酒",color:"#8a5a33",bonus:11,eff:"每位釀酒師 +2 元、+1 幫手；有農夫者各 +2 元",bonusB:12,effB:"農夫＋釀酒師每位 +1 幫手；同時有酒館老闆與貴族 +10 元"},
+ {id:3,name:"女巫寮",job:"女巫",icon:"巫",color:"#3f9e4d",bonus:12,eff:"治癒 1 名傷患回建築；農夫+釀酒師+女巫每位 +2 元",bonusB:12,effB:"治癒 1 名傷患回建築；每位女巫 +3 元"},
+ {id:4,name:"瞭望塔",job:"守衛",icon:"守",color:"#2f6fd0",bonus:13,eff:"守衛+騎士+酒館老闆每位 +2 元；守衛數＝防禦",bonusB:8,effB:"釀酒師＋女巫＋守衛每位 +2 元；所有有酒館老闆者各 +3 元；守衛數＝防禦"},
+ {id:5,name:"軍營",job:"騎士",icon:"騎",color:"#cf3a3a",bonus:14,eff:"先攻擊防禦不足者（最左人手進醫院）；每位騎士 +3 元",bonusB:8,effB:"先攻擊防禦不足者（最右人手進醫院）；騎士＋酒館老闆＋貴族每位 +3 元"},
+ {id:6,name:"酒館",job:"酒館老闆",icon:"店",color:"#d9a514",bonus:15,eff:"每位老闆 +4 元；有釀酒師者各 +3 元",bonusB:12,effB:"人數最多單一職業人數 × 酒館老闆數 × 2 元（並列選一）"},
+ {id:7,name:"皇宮",job:"貴族",icon:"貴",color:"#7b4bb5",bonus:16,eff:"每位貴族 +5 元、+1 幫手",bonusB:16,effB:"先可最多 5 次 1 元⇄1 幫手；每位貴族與每名傷患各 +4 元"},
+ {id:8,name:"醫院",job:"傷患",icon:"醫",color:"#5d6470",bonus:0,eff:"傷患在此休養，結束每名 −1 元",bonusB:0,effB:"傷患在此休養，結束每名 −2 元，傷患最多者再 −10 元"}
 ];
 var BOT_NAMES=["麥子","酒香","藥草","瞭望","騎士長","店小二"];
 var AV_COLORS=["#c93b6e","#1d9e8c","#2f6fd0","#e07b24"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
-var PEER_PREFIX="bi-xia-majesty-v1-";
+var PEER_PREFIX="bi-xia-majesty-v2-";
 function bld(id){return BLD[id-1];}
+function normalizeSides(mode,sides){
+  if(mode==="A")return["A","A","A","A","A","A","A","A"];
+  if(mode==="B")return["B","B","B","B","B","B","B","B"];
+  var out=[];for(var i=0;i<8;i++)out.push(sides&&sides[i]==="B"?"B":"A");return out;
+}
+function settingsSides(settings){
+  if(settings&&settings.sides)return normalizeSides(settings.sideMode||"mix",settings.sides);
+  if(settings&&settings.sideMode)return normalizeSides(settings.sideMode,null);
+  return normalizeSides("A",null);
+}
+function sideOf(id,settings){
+  var st=settings||(typeof H!=="undefined"&&H?H.settings:null);
+  return settingsSides(st)[id-1];
+}
+function effOf(id,settings){return sideOf(id,settings)==="B"?bld(id).effB:bld(id).eff;}
+function bonusOf(id,settings){return sideOf(id,settings)==="B"?bld(id).bonusB:bld(id).bonus;}
+function sideSummary(settings){
+  var mode=settings&&settings.sideMode?settings.sideMode:"A";
+  if(mode==="A")return "建築：全員 A 面";
+  if(mode==="B")return "建築：全員 B 面";
+  var sides=settingsSides(settings);
+  return "建築逐棟混搭："+BLD.map(function(b){return b.name+sides[b.id-1];}).join("、");
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function clone(o){return JSON.parse(JSON.stringify(o));}
@@ -175,7 +207,7 @@ function buildDeck(playerCount){
   return makeDeck(d1count,0.15,1).concat(makeDeck(d2count,0.35,2));
 }
 var C={screen:"home",view:null,mySeat:-1,isHost:false,solo:false,code:"",peer:null,conn:null,error:"",busy:false,
-       name:"",homeCount:4,homeDiff:"medium",selRow:-1,modal:null,confirm:null};
+       name:"",homeCount:4,homeDiff:"medium",homeSideMode:"A",homeSides:["A","A","A","A","A","A","A","A"],selRow:-1,modal:null,confirm:null};
 var H=null,conns={},botTimer=null,countTimer=null;
 function newSeat(name,isBot,connId){return{name:name,isBot:!!isBot,connected:true,ready:false,connId:connId||null};}
 function newHostState(hostName,settings){
@@ -228,35 +260,125 @@ function placeAndResolve(seat,card,job){
     G.lastEvent=p.name+" 的女巫可以治癒醫院最上方的傷患。";
     afterChange();return;
   }
-  applyEffect(seat,job);finishTurn(seat);
+  if(!applyEffect(seat,job))finishTurn(seat);
 }
 function applyEffect(seat,job){
-  var G=H.game,p=G.players[seat],c=counts(p),gain=0,notes=[];
-  if(job===1){gain=2*c[1];p.money+=gain;notes.push("磨坊生產 "+gain+" 元");}
-  else if(job===2){gain=2*c[2];p.money+=gain;p.meeple+=c[2];notes.push("釀酒廠 +"+gain+" 元、+"+c[2]+" 幫手");
-    G.players.forEach(function(q){if(q.buildings[1].length>=1)q.money+=2;});
-    notes.push("有農夫者各 +2 元");}
-  else if(job===3){gain=2*(c[1]+c[2]+c[3]);p.money+=gain;notes.push("女巫寮 +"+gain+" 元");}
-  else if(job===4){gain=2*(c[4]+c[5]+c[6]);p.money+=gain;notes.push("瞭望塔 +"+gain+" 元（防禦 "+c[4]+"）");}
+  var G=H.game,p=G.players[seat],c=counts(p),gain=0,notes=[],side=sideOf(job);
+  if(job===1){
+    gain=2*c[1];p.money+=gain;notes.push("磨坊生產 "+gain+" 元");
+    if(side==="B"){
+      var owners=[];
+      G.players.forEach(function(q){if(q.buildings[3].length>=1){q.money+=3;owners.push(q.name);}});
+      notes.push(owners.length?("有女巫者（"+owners.join("、")+"）各 +3 元"):"無人有女巫，無人得 +3 元");
+    }
+  }
+  else if(job===2){
+    if(side==="A"){
+      gain=2*c[2];p.money+=gain;p.meeple+=c[2];notes.push("釀酒廠 +"+gain+" 元、+"+c[2]+" 幫手");
+      G.players.forEach(function(q){if(q.buildings[1].length>=1)q.money+=2;});
+      notes.push("有農夫者各 +2 元");
+    }else{
+      var mg=c[1]+c[2];p.meeple+=mg;notes.push("釀酒廠 +"+mg+" 幫手（農夫 "+c[1]+"＋釀酒師 "+c[2]+"）");
+      if(c[6]>=1&&c[7]>=1){p.money+=10;notes.push("同時有酒館老闆與貴族 +10 元");}
+      else notes.push("未同時有酒館老闆與貴族，無 +10 元");
+    }
+  }
+  else if(job===3){
+    gain=side==="B"?3*c[3]:2*(c[1]+c[2]+c[3]);p.money+=gain;notes.push("女巫寮 +"+gain+" 元");
+  }
+  else if(job===4){
+    if(side==="A"){gain=2*(c[4]+c[5]+c[6]);p.money+=gain;notes.push("瞭望塔 +"+gain+" 元（防禦 "+c[4]+"）");}
+    else{
+      gain=2*(c[2]+c[3]+c[4]);p.money+=gain;notes.push("瞭望塔 +"+gain+" 元（防禦 "+c[4]+"）");
+      var innOwners=[];
+      G.players.forEach(function(q){if(q.buildings[6].length>=1){q.money+=3;innOwners.push(q.name);}});
+      notes.push(innOwners.length?("有酒館老闆者（"+innOwners.join("、")+"）各 +3 元"):"無人有酒館老闆，無人得 +3 元");
+    }
+  }
   else if(job===5){
     var atk=c[5],hits=[];
     G.players.forEach(function(q,qi){
       if(qi===seat)return;
       if(q.buildings[4].length>=atk)return;
-      for(var b=1;b<=7;b++){if(q.buildings[b].length){
-        var hurt=q.buildings[b].pop();q.hospital.push(hurt);
-        hits.push(q.name+" 的"+bld(b).job+"受傷進醫院");break;}}
+      if(side==="B"){
+        for(var b=7;b>=1;b--){if(q.buildings[b].length){
+          var hurtB=q.buildings[b].pop();q.hospital.push(hurtB);
+          hits.push(q.name+" 的"+bld(b).job+"受傷進醫院");break;}}
+      }else{
+        for(var b2=1;b2<=7;b2++){if(q.buildings[b2].length){
+          var hurt=q.buildings[b2].pop();q.hospital.push(hurt);
+          hits.push(q.name+" 的"+bld(b2).job+"受傷進醫院");break;}}
+      }
     });
-    gain=3*c[5];p.money+=gain;
+    gain=side==="B"?3*(c[5]+c[6]+c[7]):3*c[5];p.money+=gain;
     notes.push("騎士攻擊力 "+atk+(hits.length?"："+hits.join("、"):"，無人受傷"));
     notes.push("軍營 +"+gain+" 元");
   }
-  else if(job===6){gain=4*c[6];p.money+=gain;notes.push("酒館 +"+gain+" 元");
-    G.players.forEach(function(q){if(q.buildings[2].length>=1)q.money+=3;});
-    notes.push("有釀酒師者各 +3 元");}
-  else if(job===7){gain=5*c[7];p.money+=gain;p.meeple+=c[7];notes.push("皇宮 +"+gain+" 元、+"+c[7]+" 幫手");}
-  logMsg("<b>"+esc(p.name)+"</b> 派鄉民到"+bld(job).name+"："+notes.join("；")+"。");
-  G.lastEvent=p.name+" → "+bld(job).name+"："+notes.join("；")+"。";
+  else if(job===6){
+    if(side==="A"){
+      gain=4*c[6];p.money+=gain;notes.push("酒館 +"+gain+" 元");
+      G.players.forEach(function(q){if(q.buildings[2].length>=1)q.money+=3;});
+      notes.push("有釀酒師者各 +3 元");
+    }else{
+      var maxN=0;for(var t=1;t<=7;t++)maxN=Math.max(maxN,c[t]);
+      var types=[];for(var t2=1;t2<=7;t2++)if(c[t2]===maxN)types.push(t2);
+      if(types.length>1){
+        G.pending={seat:seat,step:"innType",types:types};
+        G.lastEvent=p.name+" 的酒館：人數最多的職業並列（各 "+maxN+" 人），請選擇以哪種職業計算。";
+        return true;
+      }
+      gain=maxN*c[6]*2;p.money+=gain;
+      notes.push("酒館以"+bld(types[0]).job+" "+maxN+" 人 × 老闆 "+c[6]+" × 2 = +"+gain+" 元");
+    }
+  }
+  else if(job===7){
+    if(side==="A"){gain=5*c[7];p.money+=gain;p.meeple+=c[7];notes.push("皇宮 +"+gain+" 元、+"+c[7]+" 幫手");}
+    else{
+      G.pending={seat:seat,step:"exchange"};
+      G.lastEvent=p.name+" 的皇宮：先可最多 5 次 1 元⇄1 幫手（選方向與次數），之後每位貴族與每名傷患各 +4 元。";
+      return true;
+    }
+  }
+  logMsg("<b>"+esc(p.name)+"</b> 派鄉民到"+bld(job).name+"（"+side+" 面）："+notes.join("；")+"。");
+  G.lastEvent=p.name+" → "+bld(job).name+"（"+side+" 面）："+notes.join("；")+"。";
+  return false;
+}
+function innTypeChoice(seat,type){
+  var G=H.game;if(!G||!G.pending||G.pending.step!=="innType"||G.pending.seat!==seat)return false;
+  if(G.pending.types.indexOf(type)<0)return false;
+  var p=G.players[seat],c=counts(p);
+  var gain=c[type]*c[6]*2;p.money+=gain;G.pending=null;
+  var note="酒館以"+bld(type).job+" "+c[type]+" 人 × 老闆 "+c[6]+" × 2 = +"+gain+" 元";
+  logMsg("<b>"+esc(p.name)+"</b> 派鄉民到酒館（B 面）："+note+"。");
+  G.lastEvent=p.name+" → 酒館（B 面）："+note+"。";
+  finishTurn(seat);afterChange();return true;
+}
+function exchangeChoice(seat,dir,count){
+  var G=H.game;if(!G||!G.pending||G.pending.step!=="exchange"||G.pending.seat!==seat)return false;
+  count=parseInt(count,10);if(isNaN(count)||count<0||count>5)return false;
+  var p=G.players[seat],note;
+  if(dir==="buy"){
+    if(p.money<count)return false;
+    p.money-=count;p.meeple+=count;note=count?("用 "+count+" 元換 "+count+" 名幫手"):"不交換";
+  }else if(dir==="sell"){
+    if(p.meeple<count)return false;
+    p.meeple-=count;p.money+=count;note=count?("用 "+count+" 名幫手換 "+count+" 元"):"不交換";
+  }else if(dir==="none"){count=0;note="不交換";}
+  else return false;
+  G.pending=null;
+  var c=counts(p),gain=4*(c[7]+p.hospital.length);p.money+=gain;
+  var full=note+"；貴族 "+c[7]+"＋傷患 "+p.hospital.length+"，皇宮 +"+gain+" 元";
+  logMsg("<b>"+esc(p.name)+"</b> 派鄉民到皇宮（B 面）："+full+"。");
+  G.lastEvent=p.name+" → 皇宮（B 面）："+full+"。";
+  finishTurn(seat);afterChange();return true;
+}
+function botExchangeChoice(seat){
+  var p=H.game.players[seat];
+  if(p.recruited>=12)return{dir:"sell",count:Math.min(5,p.meeple)};
+  if(p.meeple<=2&&p.money>=1&&p.recruited<10)
+    return{dir:"buy",count:Math.min(5,p.money,4-p.meeple)};
+  if(p.meeple>=5&&p.recruited>=10)return{dir:"sell",count:2};
+  return{dir:"none",count:0};
 }
 function chooseBuilding(seat,job){
   var G=H.game;if(!G||!G.pending||G.pending.step!=="building"||G.pending.seat!==seat)return false;
@@ -267,13 +389,13 @@ function chooseBuilding(seat,job){
 function healChoice(seat,doHeal){
   var G=H.game;if(!G||!G.pending||G.pending.step!=="heal"||G.pending.seat!==seat)return false;
   var p=G.players[seat];
-  if(!doHeal){G.pending=null;logMsg("<b>"+esc(p.name)+"</b> 選擇不治療傷患。");applyEffect(seat,3);finishTurn(seat);afterChange();return true;}
+  if(!doHeal){G.pending=null;logMsg("<b>"+esc(p.name)+"</b> 選擇不治療傷患。");if(!applyEffect(seat,3))finishTurn(seat);afterChange();return true;}
   var hurt=p.hospital.pop();
   if(hurt.jobs.length===1){
     p.buildings[hurt.jobs[0]].push({jobs:hurt.jobs.slice(),placed:hurt.jobs[0],era:hurt.era});
     G.pending=null;
     logMsg("<b>"+esc(p.name)+"</b> 的女巫治癒了"+bld(hurt.jobs[0]).job+"，回到"+bld(hurt.jobs[0]).name+"（不觸發效果）。");
-    applyEffect(seat,3);finishTurn(seat);
+    if(!applyEffect(seat,3))finishTurn(seat);
   }else{
     G.pending={seat:seat,card:null,step:"healBuilding",healCard:hurt};
     G.lastEvent=p.name+" 治癒了雙職業傷患，請選擇讓他回哪棟建築。";
@@ -287,7 +409,7 @@ function healBuilding(seat,job){
   p.buildings[job].push({jobs:hurt.jobs.slice(),placed:job,era:hurt.era});
   G.pending=null;
   logMsg("<b>"+esc(p.name)+"</b> 的女巫治癒傷患，派回"+bld(job).name+"（不觸發效果）。");
-  applyEffect(seat,3);finishTurn(seat);afterChange();return true;
+  if(!applyEffect(seat,3))finishTurn(seat);afterChange();return true;
 }
 function finishTurn(seat){
   var G=H.game,p=G.players[seat];
@@ -297,17 +419,21 @@ function finishTurn(seat){
   G.turn=(G.turn+1)%G.players.length;
 }
 function computeScores(){
-  var G=H.game;
+  var G=H.game,maxHosp=0;
+  G.players.forEach(function(p){maxHosp=Math.max(maxHosp,p.hospital.length);});
+  var hospSide=sideOf(8);
   return G.players.map(function(p,idx){
     var t=0;for(var b=1;b<=7;b++)if(p.buildings[b].length)t++;
     var majority=0,detail=[];
     for(var b2=1;b2<=7;b2++){
       var max=0;G.players.forEach(function(q){max=Math.max(max,q.buildings[b2].length);});
-      if(max>0&&p.buildings[b2].length===max){majority+=bld(b2).bonus;detail.push(bld(b2).name+"+"+bld(b2).bonus);}
+      if(max>0&&p.buildings[b2].length===max){majority+=bonusOf(b2);detail.push(bld(b2).name+"+"+bonusOf(b2));}
     }
+    var hospMost=hospSide==="B"&&maxHosp>0&&p.hospital.length===maxHosp;
+    var penalty=hospSide==="B"?(2*p.hospital.length+(hospMost?10:0)):p.hospital.length;
     return{seat:idx,name:p.name,money:p.money,diversity:t*t,types:t,majority:majority,
-           majorityDetail:detail,hospital:p.hospital.length,meeple:p.meeple,
-           total:p.money+t*t+majority-p.hospital.length};
+           majorityDetail:detail,hospital:p.hospital.length,hospitalPenalty:penalty,hospitalMost:hospMost,
+           meeple:p.meeple,total:p.money+t*t+majority-penalty};
   });
 }
 function endGame(){
@@ -323,35 +449,63 @@ function endGame(){
 }
 function evalPlacement(seat,job,rowIdx,cardMeeples){
   var G=H.game,p=G.players[seat],c=counts(p);c[job]++;
-  var diff=H.settings.difficulty,score=0,money=0,meepleGain=0;
-  if(job===1)money=2*c[1];
-  else if(job===2){money=2*c[2]+(c[1]>=1?2:0);meepleGain=c[2];
-    G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[1].length>=1)score-=0.8;});}
-  else if(job===3){money=2*(c[1]+c[2]+c[3]);if(p.hospital.length)score+=4;}
-  else if(job===4){money=2*(c[4]+c[5]+c[6]);
+  var diff=H.settings.difficulty,score=0,money=0,meepleGain=0,side=sideOf(job);
+  if(job===1){
+    money=2*c[1];
+    if(side==="B"){
+      if(c[3]>=1)money+=3;
+      G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[3].length>=1)score-=1.2;});
+    }
+  }
+  else if(job===2){
+    if(side==="A"){money=2*c[2]+(c[1]>=1?2:0);meepleGain=c[2];
+      G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[1].length>=1)score-=0.8;});}
+    else{meepleGain=c[1]+c[2];money=(c[6]>=1&&c[7]>=1)?10:0;}
+  }
+  else if(job===3){money=side==="B"?3*c[3]:2*(c[1]+c[2]+c[3]);if(p.hospital.length)score+=4;}
+  else if(job===4){
+    if(side==="A")money=2*(c[4]+c[5]+c[6]);
+    else{money=2*(c[2]+c[3]+c[4])+(c[6]>=1?3:0);
+      G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[6].length>=1)score-=1.2;});}
     var maxAtk=0;G.players.forEach(function(q,qi){if(qi!==seat)maxAtk=Math.max(maxAtk,q.buildings[5].length);});
     if(c[4]<=maxAtk)score+=3.5;
-    if(c[4]===maxAtk+1)score+=1.5;}
-  else if(job===5){money=3*c[5];
-    G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[4].length<c[5]&&totalInKingdom(q)>0)score+=4.5;});}
-  else if(job===6){money=4*c[6]+(c[2]>=1?3:0);
-    G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[2].length>=1)score-=1.2;});}
-  else if(job===7){money=5*c[7];meepleGain=c[7];}
+    if(c[4]===maxAtk+1)score+=1.5;
+  }
+  else if(job===5){
+    money=side==="B"?3*(c[5]+c[6]+c[7]):3*c[5];
+    G.players.forEach(function(q,qi){
+      if(qi===seat||q.buildings[4].length>=c[5]||totalInKingdom(q)===0)return;
+      var victim=0;
+      if(side==="B"){for(var b=7;b>=1;b--)if(q.buildings[b].length){victim=b;break;}}
+      else{for(var b2=1;b2<=7;b2++)if(q.buildings[b2].length){victim=b2;break;}}
+      score+=4.5+(victim&&q.buildings[victim].length===1?2:0);
+    });
+  }
+  else if(job===6){
+    if(side==="A"){money=4*c[6]+(c[2]>=1?3:0);
+      G.players.forEach(function(q,qi){if(qi!==seat&&q.buildings[2].length>=1)score-=1.2;});}
+    else{var maxN=0;for(var t=1;t<=7;t++)maxN=Math.max(maxN,c[t]);money=maxN*c[6]*2;}
+  }
+  else if(job===7){
+    if(side==="A"){money=5*c[7];meepleGain=c[7];}
+    else{money=4*(c[7]+p.hospital.length);
+      score+=(p.money>=1&&p.meeple<5?1.2:0)+(p.recruited>=10?1.5:0.4);}
+  }
   score+=money;
   var late=p.recruited>=9;
   var meepleVal=diff==="expert"?(late?0.5:1.3):1.1;
-  score+=meepleGain*meepleVal;
-  if(p.buildings[job].length===0){var t=0;for(var b=1;b<=7;b++)if(p.buildings[b].length)t++;
-    score+=((t+1)*(t+1)-t*t)*(diff==="easy"?0.25:diff==="medium"?0.55:0.85);}
+  var room=Math.max(0,5-(p.meeple-rowIdx+cardMeeples));
+  var within=Math.min(meepleGain,room);
+  score+=within*meepleVal+(meepleGain-within)*1;
+  if(p.buildings[job].length===0){var tt=0;for(var b3=1;b3<=7;b3++)if(p.buildings[b3].length)tt++;
+    score+=((tt+1)*(tt+1)-tt*tt)*(diff==="easy"?0.25:diff==="medium"?0.55:0.85);}
   var maxOther=0;G.players.forEach(function(q,qi){if(qi!==seat)maxOther=Math.max(maxOther,q.buildings[job].length);});
   var progress=p.recruited/12;
-  if(c[job]>maxOther)score+=bld(job).bonus*(diff==="expert"?0.16+0.3*progress:0.14+0.18*progress);
-  else if(c[job]===maxOther&&maxOther>0)score+=bld(job).bonus*0.08;
+  if(c[job]>maxOther)score+=bonusOf(job)*(diff==="expert"?0.16+0.3*progress:0.14+0.18*progress);
+  else if(c[job]===maxOther&&maxOther>0)score+=bonusOf(job)*0.08;
   score-=rowIdx*meepleVal;
   score+=cardMeeples*meepleVal;
   if(diff==="hard"||diff==="expert")score-=rowIdx*0.35;
-  var projected=p.meeple-rowIdx+cardMeeples+meepleGain;
-  if(projected>5)score-=(projected-5)*0.4;
   return score;
 }
 function botPickRecruit(seat){
@@ -394,6 +548,8 @@ function botStep(){
         return evalPlacement(seat,b,0,0)-evalPlacement(seat,a,0,0);})[0];
       chooseBuilding(seat,best);
     }else if(G.pending.step==="heal"){healChoice(seat,true);}
+    else if(G.pending.step==="innType"){innTypeChoice(seat,G.pending.types[0]);}
+    else if(G.pending.step==="exchange"){var ex=botExchangeChoice(seat);exchangeChoice(seat,ex.dir,ex.count);}
     else if(G.pending.step==="healBuilding"){
       var hurt=G.pending.healCard,p=G.players[seat];
       var best2=hurt.jobs.slice().sort(function(a,b){
@@ -445,6 +601,8 @@ function hostHandleAction(seat,msg){
   else if(msg.t==="chooseBuilding"){chooseBuilding(seat,msg.job);}
   else if(msg.t==="heal"){healChoice(seat,!!msg.doHeal);}
   else if(msg.t==="healBuilding"){healBuilding(seat,msg.job);}
+  else if(msg.t==="innType"){innTypeChoice(seat,msg.job);}
+  else if(msg.t==="exchange"){exchangeChoice(seat,msg.dir,msg.count);}
 }
 function sendAction(msg){
   if(C.isHost)hostHandleAction(0,msg);
@@ -490,7 +648,7 @@ function tryOpenHostPeer(name,code,attempt){
   peer.on("open",function(){
     if(C.peer!==peer)return;
     C.isHost=true;C.solo=false;C.code=code;C.busy=false;C.screen="room";
-    H=newHostState(name,{playerCount:C.homeCount,difficulty:C.homeDiff,botFill:true});
+    H=newHostState(name,{playerCount:C.homeCount,difficulty:C.homeDiff,botFill:true,sideMode:C.homeSideMode,sides:normalizeSides(C.homeSideMode,C.homeSides)});
     afterChange();
   });
   peer.on("connection",function(conn){if(C.peer===peer&&H)hostOnConnection(conn);});
@@ -582,7 +740,7 @@ function quickSolo(){
   var name=(C.name||"").trim()||"玩家";
   cleanupPeer();
   C.isHost=true;C.solo=true;C.code="";C.screen="room";C.error="";
-  H=newHostState(name,{playerCount:C.homeCount,difficulty:C.homeDiff,botFill:true});
+  H=newHostState(name,{playerCount:C.homeCount,difficulty:C.homeDiff,botFill:true,sideMode:C.homeSideMode,sides:normalizeSides(C.homeSideMode,C.homeSides)});
   startGameState();afterChange();
 }
 function leaveRoom(){
@@ -612,26 +770,48 @@ function segHTML(kind,options,current){
     return '<button data-act="'+kind+'" data-v="'+o[0]+'" class="'+(String(current)===String(o[0])?"on":"")+'">'+o[1]+"</button>";
   }).join("")+"</div>";
 }
-function rulesHTML(){
+function sideControlsHTML(prefix,mode,sides){
+  var html='<label class="f">建築面（全員同一棟用同一面）</label>'+
+    segHTML(prefix+"SideMode",[["A","A 面"],["B","B 面"],["mix","逐棟混搭"]],mode);
+  if(mode==="mix"){
+    html+='<div class="mixGrid">'+BLD.map(function(b){
+      return '<div class="mixRow"><span class="dot" style="background:'+b.color+'">'+b.icon+'</span>'+
+      '<span class="mixName">'+b.id+" "+b.name+'</span><span class="seg">'+
+      ["A","B"].map(function(sd){
+        return '<button data-act="'+prefix+'Side" data-v="'+b.id+":"+sd+'" class="'+(sides[b.id-1]===sd?"on":"")+'">'+sd+" 面</button>";
+      }).join("")+"</span></div>";
+    }).join("")+"</div>";
+  }
+  return html;
+}
+function rulesHTML(settings){
+  var mode=settings&&settings.sideMode?settings.sideMode:"A";
+  var title=mode==="A"?"遊戲規則（A 面）":mode==="B"?"遊戲規則（B 面）":"遊戲規則（逐棟混搭）";
   var rows=BLD.map(function(b){
-    return '<div><span class="dot" style="background:'+b.color+'">'+b.icon+"</span><b>"+b.id+" "+b.name+"</b>（"+b.job+"）"+b.eff+(b.bonus?"；多數獎勵 "+b.bonus+" 元":"")+"</div>";
+    var sd=sideOf(b.id,settings),bn=bonusOf(b.id,settings);
+    return '<div><span class="dot" style="background:'+b.color+'">'+b.icon+"</span><b>"+b.id+" "+b.name+"</b>（"+b.job+"）"+
+      '<span class="sideTag">'+sd+" 面</span> "+effOf(b.id,settings)+(bn?"；多數獎勵 "+bn+" 元":"")+"</div>";
   }).join("");
-  return '<div class="card rules"><h2>遊戲規則（A 面）</h2>'+
-  "<p>2～4 人。每人一排 8 棟建築，起始有 <b>5 名幫手</b>（上限 5，回合結束超額每名換 1 元）。中央翻開 <b>6 張招募列</b>，輪到你時選一張鄉民：離牌庫最遠的第 1 張免費，選第 k 張要付 k−1 名幫手，依序放在前面每張牌上 1 名；拿走鄉民的同時，也拿走他身上站著的幫手。右邊的牌左移補位，牌庫翻新牌到最右。雙職業鄉民自己選一棟建築派駐。每人招募 <b>12 名</b>後結束。</p>"+
+  var hosp=sideOf(8,settings)==="B"
+    ?"醫院傷患每名扣 2 元，傷患最多者再扣 10 元（並列各扣，全員 0 名不扣）"
+    :"醫院傷患每名扣 1 元";
+  return '<div class="card rules"><h2>'+title+'</h2>'+
+  "<p>2～4 人。每人一排 8 棟建築，起始有 <b>5 名幫手</b>（上限 5，回合結束超額每名換 1 元）。中央翻開 <b>6 張招募列</b>，輪到你時選一張鄉民：離牌庫最遠的第 1 張免費，選第 k 張要付 k−1 名幫手，依序放在前面每張牌上 1 名；拿走鄉民的同時，也拿走他身上站著的幫手。右邊的牌左移補位，牌庫翻新牌到最右。雙職業鄉民自己選一棟建築派駐。每人招募 <b>12 名</b>後結束。建築有 A／B 雙面，開房時選 A 面、B 面或逐棟混搭，全員同一棟用同一面。</p>"+
   '<div class="bldTable">'+rows+"</div>"+
-  "<p><b>結算：</b>金錢 ＋ 有人駐守的建築種類數平方（醫院不算）＋ 每棟建築人數最多者的多數獎勵（並列全額）− 醫院傷患每名 1 元。最高分獲勝，平手比幫手數，再平手並列。</p>"+
+  "<p><b>結算：</b>金錢 ＋ 有人駐守的建築種類數平方（醫院不算）＋ 每棟建築人數最多者的多數獎勵（並列全額）− "+hosp+"。最高分獲勝，平手比幫手數，再平手並列。</p>"+
   '<p class="note">網頁版牌庫組成（假設標示）：總牌數＝12×人數＋6。牌庫 1 依人數使用 2 人 6 張／3 人 14 張／4 人 26 張、其餘移出，疊在牌庫 2 之上；牌庫 2 全部使用。雙職業牌在牌庫 2 較多，職業分布平衡生成。多數獎勵全員 0 人時不發放。</p></div>';
 }
 function renderHome(){
   return '<div class="hero"><div class="crown">♛</div><h1>陛下</h1>'+
   '<div class="sub">招募鄉民、建設王國、派騎士出征——成為最富足的君主</div>'+
-  '<div class="tag">2～4 人 ・ 房間碼連線免帳號 ・ 可加機器人</div></div>'+
+  '<div class="tag">2～4 人 ・ 房間碼連線免帳號 ・ A／B 面可選 ・ 可加機器人</div></div>'+
   (C.error?'<div class="err">'+esc(C.error)+"</div>":"")+
   '<div class="homeGrid">'+
     '<div class="card"><h2>建立房間 / 快速單人</h2>'+
     '<label class="f">你的名字</label><input type="text" id="nameInput" maxlength="12" placeholder="輸入名字" value="'+esc(C.name)+'">'+
     '<label class="f">遊戲人數</label>'+segHTML("homeCount",[[2,"2 人"],[3,"3 人"],[4,"4 人"]],C.homeCount)+
     '<label class="f">機器人難度</label>'+segHTML("homeDiff",DIFFS,C.homeDiff)+
+    sideControlsHTML("home",C.homeSideMode,normalizeSides(C.homeSideMode,C.homeSides))+
     '<button class="bigBtn" data-act="create" '+(C.busy?"disabled":"")+">"+(C.busy?"建立中…":"建立房間")+"</button>"+
     '<button class="ghostBtn" data-act="solo">快速單人測試（機器人補滿）</button>'+
     '<p style="color:var(--mut);font-size:13px;line-height:1.6">朋友開同一個連結、輸入房間碼就能加入，不用帳號。房主的頁面在遊戲中要保持開啟。</p></div>'+
@@ -639,7 +819,7 @@ function renderHome(){
     '<label class="f">房間碼</label><input type="text" id="codeInput" maxlength="8" placeholder="例如 AB3K7" style="text-transform:uppercase;letter-spacing:.2em">'+
     '<button class="bigBtn" data-act="join" '+(C.busy?"disabled":"")+">"+(C.busy?"連線中…":"加入房間")+"</button>"+
     '<p style="color:var(--mut);font-size:13px;line-height:1.6">斷線了？用同一個名字和房間碼重新加入，就能回到原本的座位。</p></div>'+
-  "</div>"+rulesHTML();
+  "</div>"+rulesHTML({sideMode:C.homeSideMode,sides:normalizeSides(C.homeSideMode,C.homeSides)});
 }
 function renderLobby(v){
   var n=v.settings.playerCount;
@@ -660,17 +840,19 @@ function renderLobby(v){
   if(C.isHost){
     hostCtl='<label class="f">遊戲人數</label>'+segHTML("setCount",[[2,"2 人"],[3,"3 人"],[4,"4 人"]],n)+
     '<label class="f">機器人難度</label>'+segHTML("setDiff",DIFFS,v.settings.difficulty)+
-    '<label class="f">機器人補位</label>'+segHTML("setBotFill",[["1","開啟補位"],["0","只等真人"]],v.settings.botFill?"1":"0");
+    '<label class="f">機器人補位</label>'+segHTML("setBotFill",[["1","開啟補位"],["0","只等真人"]],v.settings.botFill?"1":"0")+
+    sideControlsHTML("set",v.settings.sideMode||"A",settingsSides(v.settings));
   }
   return '<div class="hero" style="padding-top:10px"><div class="crown">♛</div><h1 style="font-size:36px">陛下</h1></div>'+
   '<div class="card" style="max-width:640px;margin:0 auto">'+
   '<div style="text-align:center;color:var(--mut)">房間碼（朋友輸入這組加入）</div>'+
   '<div class="roomCode">'+esc(v.code||C.code)+"</div>"+
-  '<div style="text-align:center;color:var(--mut);font-size:13px;margin-bottom:14px">房主頁面請保持開啟；全員準備後 3 秒開始，可隨時取消準備</div>'+
+  '<div style="text-align:center;color:var(--mut);font-size:13px;margin-bottom:6px">房主頁面請保持開啟；全員準備後 3 秒開始，可隨時取消準備</div>'+
+  '<div class="sideSummary">'+esc(sideSummary(v.settings))+"</div>"+
   seatHTML+hostCtl+
   (remain?'<div class="countBig">'+remain+" 秒後開始…</div>":"")+
   (me?'<button class="bigBtn" data-act="ready">'+(me.ready?"取消準備":"準備好了")+"</button>":"")+
-  '<button class="ghostBtn" data-act="leaveAsk">離開房間</button></div>'+rulesHTML();
+  '<button class="ghostBtn" data-act="leaveAsk">離開房間</button></div>'+rulesHTML(v.settings);
 }
 function miniChips(p){
   var h="";
@@ -685,11 +867,11 @@ function renderGame(v){
   var phase,desc;
   if(G.finished){phase="結算";desc=G.lastEvent;}
   else if(G.pending){
-    phase=G.pending.step==="heal"?"女巫治療":G.pending.step==="healBuilding"?"傷患回建築":"選擇建築";
+    phase=G.pending.step==="heal"?"女巫治療":G.pending.step==="healBuilding"?"傷患回建築":G.pending.step==="innType"?"酒館選職業":G.pending.step==="exchange"?"皇宮交換":"選擇建築";
     desc=G.players[G.pending.seat].name+"："+G.lastEvent;
   }else{
     phase=myTurn?"輪到你招募":"等待 "+G.players[G.turn].name;
-    desc=(v.solo?"快速單人測試":("房間 "+v.code))+" ・ "+G.players.length+" 人 ・ 機器人難度："+diffName(v.settings.difficulty)+" ・ 牌庫剩 "+G.deckCount+" 張";
+    desc=(v.solo?"快速單人測試":("房間 "+v.code))+" ・ "+G.players.length+" 人 ・ "+sideSummary(v.settings)+" ・ 機器人難度："+diffName(v.settings.difficulty)+" ・ 牌庫剩 "+G.deckCount+" 張";
   }
   var html='<div class="topbar"><div class="roundBox"><div class="t">已招募</div><div class="n">'+(me?me.recruited:0)+'<small style="font-size:16px;color:var(--mut)">/12</small></div></div>'+
     '<div class="phaseBox"><div class="ph">'+esc(phase)+'</div><div class="ds">'+esc(desc)+"</div></div></div>";
@@ -725,12 +907,26 @@ function renderGame(v){
   }else if(G.pending&&G.pending.seat===v.mySeat){
     if(G.pending.step==="building"){
       actions=G.pending.card.jobs.map(function(j){
-        return '<button class="actBtn" data-act="chooseBuilding" data-v="'+j+'"><span class="ic" style="background:'+bld(j).color+'">'+bld(j).icon+'</span><span><span class="tt">派去'+bld(j).name+'</span><br><span class="ss">'+bld(j).eff+"</span></span></button>";
+        return '<button class="actBtn" data-act="chooseBuilding" data-v="'+j+'"><span class="ic" style="background:'+bld(j).color+'">'+bld(j).icon+'</span><span><span class="tt">派去'+bld(j).name+'</span><br><span class="ss">'+effOf(j,v.settings)+"</span></span></button>";
       }).join("");
     }else if(G.pending.step==="heal"){
       var hurt=me.hospital[me.hospital.length-1];
       actions='<button class="actBtn" data-act="heal" data-v="1"><span class="ic" style="background:'+bld(3).color+'">巫</span><span><span class="tt">治癒傷患</span><br><span class="ss">'+hurt.jobs.map(function(j){return bld(j).job;}).join("／")+" 回到建築（不觸發效果）</span></span></button>"+
       '<button class="actBtn" data-act="heal" data-v="0"><span class="ic">✕</span><span><span class="tt">不治療</span><br><span class="ss">傷患留在醫院，結束 −1 元</span></span></button>';
+    }else if(G.pending.step==="innType"){
+      var cc=counts(me);
+      actions=G.pending.types.map(function(j){
+        return '<button class="actBtn" data-act="innType" data-v="'+j+'"><span class="ic" style="background:'+bld(j).color+'">'+bld(j).icon+'</span><span><span class="tt">以'+bld(j).job+"計算</span><br><span class=\"ss\">"+cc[j]+" 人 × 老闆 "+cc[6]+" × 2 = +"+(cc[j]*cc[6]*2)+" 元</span></span></button>";
+      }).join("");
+    }else if(G.pending.step==="exchange"){
+      var income=4*(me.buildings[7].length+me.hospital.length);
+      actions='<button class="actBtn" data-act="exchange" data-v="none:0"><span class="ic" style="background:'+bld(7).color+'">貴</span><span><span class="tt">不交換</span><br><span class="ss">直接領皇宮收入 +'+income+" 元（你有 "+me.money+" 元、"+me.meeple+" 名幫手）</span></span></button>";
+      for(var bn=1;bn<=5;bn++){
+        actions+='<button class="actBtn" data-act="exchange" data-v="buy:'+bn+'" '+(me.money>=bn?"":"disabled")+"><span class=\"ic\">換</span><span><span class=\"tt\">用 "+bn+" 元換 "+bn+" 名幫手</span><br><span class=\"ss\">之後再領皇宮收入 +"+income+" 元</span></span></button>";
+      }
+      for(var sn=1;sn<=5;sn++){
+        actions+='<button class="actBtn" data-act="exchange" data-v="sell:'+sn+'" '+(me.meeple>=sn?"":"disabled")+"><span class=\"ic\">換</span><span><span class=\"tt\">用 "+sn+" 名幫手換 "+sn+" 元</span><br><span class=\"ss\">之後再領皇宮收入 +"+income+" 元</span></span></button>";
+      }
     }else if(G.pending.step==="healBuilding"){
       actions=G.pending.healCard.jobs.map(function(j){
         return '<button class="actBtn" data-act="healBuilding" data-v="'+j+'"><span class="ic" style="background:'+bld(j).color+'">'+bld(j).icon+'</span><span><span class="tt">回'+bld(j).name+'</span><br><span class="ss">治癒後派駐於此</span></span></button>';
@@ -759,13 +955,13 @@ function renderGame(v){
       var win=G.winners&&G.winners.indexOf(s.seat)>=0;
       return "<tr><td>"+esc(s.name)+(win?'<span class="winTag">陛下</span>':"")+"</td><td>"+s.money+"</td><td>"+s.types+" 種 → "+s.diversity+
       "</td><td>"+s.majority+(s.majorityDetail.length?'<div style="font-size:12px;color:var(--mut)">'+s.majorityDetail.join("、")+"</div>":"")+
-      "</td><td>−"+s.hospital+"</td><td style='font-size:20px;font-weight:900;color:var(--gold2)'>"+s.total+"</td></tr>";
+      "</td><td>−"+s.hospitalPenalty+(s.hospitalMost?'<div style="font-size:12px;color:var(--mut)">傷患最多 −10</div>':"")+"</td><td style='font-size:20px;font-weight:900;color:var(--gold2)'>"+s.total+"</td></tr>";
     }).join("")+"</table></div>";
   }
-  if(me)html+=kingdomHTML(me,"你的王國",v.mySeat,true);
+  if(me)html+=kingdomHTML(me,"你的王國",v.mySeat,true,v.settings);
   return html;
 }
-function kingdomHTML(p,title,seat,isMe){
+function kingdomHTML(p,title,seat,isMe,settings){
   var types=0;for(var b=1;b<=7;b++)if(p.buildings[b].length)types++;
   var cells=BLD.map(function(meta){
     var cards=meta.id===8?p.hospital:p.buildings[meta.id];
@@ -774,19 +970,20 @@ function kingdomHTML(p,title,seat,isMe){
         card.jobs.map(function(j){return bld(j).job;}).join("／")+'">'+meta.icon+
         (card.jobs.length>1?"<small>"+card.jobs.map(function(j){return bld(j).icon;}).join("·")+"</small>":"")+"</span>";
     }).join("");
+    var sd=sideOf(meta.id,settings),bn=bonusOf(meta.id,settings);
     return '<button class="bld" data-act="viewBuilding" data-v="'+seat+":"+meta.id+'">'+
-      '<div class="bh" style="background:'+meta.color+'"><div class="bn">'+meta.id+" "+meta.name+'</div><div class="bj">'+meta.job+"</div></div>"+
+      '<div class="bh" style="background:'+meta.color+'"><div class="bn">'+meta.id+" "+meta.name+'<span class="sideTag">'+sd+' 面</span></div><div class="bj">'+meta.job+"</div></div>"+
       '<div class="stack"><div class="miniCards">'+(minis||'<span class="emptySlot">尚無人手</span>')+"</div>"+
       '<div class="bCount">× '+cards.length+"</div></div>"+
-      '<div class="bEff">'+meta.eff+"</div>"+
-      (meta.bonus?'<div class="bBonus">人數最多 +'+meta.bonus+" 元</div>":'<div class="bBonus">每名傷患 −1 元</div>')+"</button>";
+      '<div class="bEff">'+effOf(meta.id,settings)+"</div>"+
+      (bn?'<div class="bBonus">人數最多 +'+bn+" 元</div>":'<div class="bBonus">'+(sd==="B"?"每名傷患 −2 元・最多再 −10":"每名傷患 −1 元")+"</div>")+"</button>";
   }).join("");
   return '<div class="kingdom"><div class="kHead"><span class="kt">'+esc(title)+'</span>'+
     '<span class="kStat">'+p.money+' <small>元</small></span>'+
     '<span class="kStat">幫手 '+p.meeple+' <small>/ 5</small></span>'+
     '<span class="kStat">已招募 '+p.recruited+' <small>/ 12 名</small></span>'+
     '<span class="kStat">'+types+' <small>種建築有人（多樣性 '+(types*types)+' 分）</small></span></div>'+
-    '<div class="kSub">'+(isMe?"這是你買下的每一張牌：疊在各建築下，雙職業牌會標出兩種職業。點建築可看全部名單。":"點建築可看全部名單。")+"</div>"+
+    '<div class="kSub">'+esc(sideSummary(settings))+" ・ "+(isMe?"這是你買下的每一張牌：疊在各建築下，雙職業牌會標出兩種職業。點建築可看全部名單。":"點建築可看全部名單。")+"</div>"+
     '<div class="kGrid">'+cells+"</div></div>";
 }
 function modalHTML(){
@@ -808,13 +1005,13 @@ function modalHTML(){
       ' <span style="color:var(--mut);font-size:12px">時代 '+card.era+"</span></span></div>";
     }).join(""):'<p style="color:var(--mut)">這棟建築目前沒有人手。</p>';
     return '<div class="modalBg" data-act="closeModalBg"><div class="modal"><h3>'+esc(p.name)+" 的 "+meta.id+" "+meta.name+"（× "+cards.length+"）</h3>"+
-    '<p style="color:var(--mut);line-height:1.6">'+meta.eff+(meta.bonus?"；人數最多獎勵 "+meta.bonus+" 元。":"")+'</p><div class="ownList">'+items+"</div>"+
+    '<p style="color:var(--mut);line-height:1.6">'+sideOf(meta.id,C.view.settings)+" 面："+effOf(meta.id,C.view.settings)+(bonusOf(meta.id,C.view.settings)?"；人數最多獎勵 "+bonusOf(meta.id,C.view.settings)+" 元。":"")+'</p><div class="ownList">'+items+"</div>"+
     '<div class="rowBtns"><button class="smallBtn" data-act="closeModal">關閉</button></div></div></div>';
   }
   if(m.type==="player"){
     var p2=G.players[m.seat];
     return '<div class="modalBg" data-act="closeModalBg"><div class="modal" style="max-width:760px"><h3>'+esc(p2.name)+" 的王國</h3>"+
-    kingdomHTML(p2,p2.name,m.seat,m.seat===C.view.mySeat)+
+    kingdomHTML(p2,p2.name,m.seat,m.seat===C.view.mySeat,C.view.settings)+
     '<div class="rowBtns"><button class="smallBtn" data-act="closeModal">關閉</button></div></div></div>';
   }
   return "";
@@ -839,6 +1036,8 @@ function onClick(e){
   switch(act){
     case "homeCount":C.homeCount=parseInt(v,10);render();break;
     case "homeDiff":C.homeDiff=v;render();break;
+    case "homeSideMode":C.homeSideMode=v;C.homeSides=normalizeSides(v,C.homeSides);render();break;
+    case "homeSide":{var hp=v.split(":");C.homeSides[parseInt(hp[0],10)-1]=hp[1];render();break;}
     case "create":createRoom();break;
     case "solo":quickSolo();break;
     case "join":{var ce=document.getElementById("codeInput");joinRoom(ce?ce.value:"");break;}
@@ -847,6 +1046,8 @@ function onClick(e){
         H.settings.playerCount=n;resetReady();checkCountdown();afterChange();}}break;
     case "setDiff":if(C.isHost&&H){H.settings.difficulty=v;resetReady();checkCountdown();afterChange();}break;
     case "setBotFill":if(C.isHost&&H){H.settings.botFill=(v==="1");resetReady();checkCountdown();afterChange();}break;
+    case "setSideMode":if(C.isHost&&H&&H.phase==="lobby"){H.settings.sideMode=v;H.settings.sides=normalizeSides(v,H.settings.sides);resetReady();checkCountdown();afterChange();}break;
+    case "setSide":if(C.isHost&&H&&H.phase==="lobby"){var sp=v.split(":");H.settings.sides=settingsSides(H.settings);H.settings.sides[parseInt(sp[0],10)-1]=sp[1];resetReady();checkCountdown();afterChange();}break;
     case "ready":{var me=C.view&&C.view.seats[C.view.mySeat];
       if(me)sendAction({t:"ready",ready:!me.ready});break;}
     case "pickRow":C.selRow=parseInt(v,10);render();break;
@@ -855,6 +1056,8 @@ function onClick(e){
     case "chooseBuilding":sendAction({t:"chooseBuilding",job:parseInt(v,10)});break;
     case "heal":sendAction({t:"heal",doHeal:v==="1"});break;
     case "healBuilding":sendAction({t:"healBuilding",job:parseInt(v,10)});break;
+    case "innType":sendAction({t:"innType",job:parseInt(v,10)});break;
+    case "exchange":{var xp=v.split(":");sendAction({t:"exchange",dir:xp[0],count:parseInt(xp[1],10)});break;}
     case "viewBuilding":{var parts=v.split(":");C.modal={type:"building",seat:parseInt(parts[0],10),bld:parseInt(parts[1],10)};render();break;}
     case "viewPlayer":C.modal={type:"player",seat:parseInt(v,10)};render();break;
     case "closeModal":case "closeModalBg":C.modal=null;render();break;
@@ -883,10 +1086,10 @@ if(typeof document!=="undefined"&&document.getElementById&&document.getElementBy
     if(C.view&&C.view.phase==="lobby"&&C.view.countdownEnd&&!C.isHost)render();
   },300);
 }
-function simulateBotGame(playerCount,difficulty){
+function simulateBotGame(playerCount,difficulty,sideMode,sides){
   var saveH=H,saveHost=C.isHost,saveSolo=C.solo;
   C.isHost=false;C.solo=true;
-  H=newHostState("模擬",{playerCount:playerCount,difficulty:difficulty,botFill:true});
+  H=newHostState("模擬",{playerCount:playerCount,difficulty:difficulty,botFill:true,sideMode:sideMode||"A",sides:normalizeSides(sideMode||"A",sides)});
   H.seats[0].isBot=true;
   startGameState();
   var steps=0,totalCards=12*playerCount+6;
@@ -897,7 +1100,7 @@ function simulateBotGame(playerCount,difficulty){
     rowLeft:G.row.length,deckLeft:G.deck.length,inKingdom:inKingdom,
     accounted:inKingdom+G.row.length+G.deck.length,totalCards:totalCards,
     scores:G.scores?G.scores.map(function(s){return s.total;}):null,
-    meeples:G.players.map(function(p){return p.meeple;})};
+    meeples:G.players.map(function(p){return p.meeple;}),sideMode:H.settings.sideMode,sides:H.settings.sides.slice()};
   H=saveH;C.isHost=saveHost;C.solo=saveSolo;
   return result;
 }
