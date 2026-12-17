@@ -265,6 +265,18 @@ img,svg{max-width:100%}
 .rcard{min-width:0}
 .rcard .era{white-space:normal;text-align:center;line-height:1.3}
 @media(max-width:640px){.rowGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ---- 雙職業卡修正：兩人物完整露出、徽章放空角落、名稱費用在底部條 ---- */
+.cardArt.dual{height:154px;flex:none}
+.cardArt.dual .half{width:60%;height:84px}
+.cardArt.dual .half>svg{height:84px;background:radial-gradient(ellipse at 50% 55%,rgba(255,246,221,.95) 52%,rgba(255,246,221,0) 72%);border-radius:50%}
+.cardArt.dual .jobBadge{width:30px;height:36px;font-size:15px;z-index:3}
+.cardArt.dual .badgeTR{top:0;right:0;left:auto;bottom:auto}
+.cardArt.dual .badgeBL{bottom:0;left:0;top:auto;right:auto}
+.dualFoot{align-self:stretch;margin:2px -5px -9px;padding:7px 6px 9px;background:rgba(0,0,0,.42);border-top:2px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;gap:4px}
+.dualFoot .jname,.dualFoot .jsub{background:none;padding:0}
+.dualFoot .costBadge{margin-top:2px}
+.dualFoot .onMeeple{position:static}
+@media(max-width:640px){.cardArt.dual{height:140px}.cardArt.dual .half{height:76px}.cardArt.dual .half>svg{height:76px}.cardArt.dual .jobBadge{width:26px;height:31px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -1235,14 +1247,17 @@ function renderGame(v){
     var card=slot.card;
     var bg=card.jobs.length===1?bld(card.jobs[0]).color:("linear-gradient(135deg,"+bld(card.jobs[0]).color+" 50%,"+bld(card.jobs[1]).color+" 50%)");
     var afford=me&&me.meeple>=i;
-    return '<button class="rcard'+(C.selRow===i?" sel":"")+'" style="background:'+bg+'" data-act="pickRow" data-v="'+i+'" '+
+    var dual=card.jobs.length>1;
+    var foot='<span class="jname">'+card.jobs.map(function(j){return bld(j).job;}).join("／")+"</span>"+
+      '<span class="jsub">'+card.jobs.map(function(j){return bld(j).name;}).join(" 或 ")+"</span>"+
+      (dual&&slot.meeples?'<span class="onMeeple">幫手 ×'+slot.meeples+"</span>":"")+
+      '<span class="costBadge'+(i===0?" free":"")+'">'+(i===0?"免費":"付 "+i+" 名幫手")+"</span>";
+    return '<button class="rcard'+(dual?" dualCard":"")+(C.selRow===i?" sel":"")+'" style="background:'+bg+'" data-act="pickRow" data-v="'+i+'" '+
       ((canPick&&afford)?"":"disabled")+">"+
-      (slot.meeples?'<span class="onMeeple">幫手 ×'+slot.meeples+"</span>":"")+
+      (!dual&&slot.meeples?'<span class="onMeeple">幫手 ×'+slot.meeples+"</span>":"")+
       '<span class="era">時代 '+card.era+" ・ 第 "+(i+1)+" 張</span>"+
       cardArtHTML(card)+
-      '<span class="jname">'+card.jobs.map(function(j){return bld(j).job;}).join("／")+"</span>"+
-      '<span class="jsub">'+card.jobs.map(function(j){return bld(j).name;}).join(" 或 ")+"</span>"+
-      '<span class="costBadge'+(i===0?" free":"")+'">'+(i===0?"免費":"付 "+i+" 名幫手")+"</span></button>";
+      (dual?'<span class="dualFoot">'+foot+"</span>":foot)+"</button>";
   }).join("");
   var center='<div class="msg">'+esc(G.lastEvent)+'</div><div class="rowGrid">'+row+"</div>"+
     '<div class="deckInfo">招募列（左邊最遠離牌庫）・ 牌庫剩 '+G.deckCount+" 張 ・ 選右邊的牌要把幫手放在前面每張牌上</div>"+
@@ -1375,11 +1390,12 @@ function personSVG(j){
     prop='<line x1="80" y1="104" x2="80" y2="44" stroke="#c9962a" stroke-width="4"/><circle cx="80" cy="38" r="7" fill="#f2c14e"/><circle cx="80" cy="38" r="3" fill="#b5493a"/>';}
   return '<svg viewBox="0 0 100 110" role="img" aria-label="'+bld(j).job+'">'+body+head+prop+"</svg>";
 }
-function jobBadgeHTML(j){return '<span class="jobBadge" style="color:'+bld(j).color+'" title="'+bld(j).job+'">'+bld(j).icon+"</span>";}
+function jobBadgeHTML(j,cls){return '<span class="jobBadge'+(cls?" "+cls:"")+'" style="color:'+bld(j).color+'" title="'+bld(j).job+'">'+bld(j).icon+"</span>";}
 function cardArtHTML(card){
   if(card.jobs.length===1)return '<span class="cardArt">'+personSVG(card.jobs[0])+jobBadgeHTML(card.jobs[0])+"</span>";
-  return '<span class="cardArt dual"><span class="half half1">'+personSVG(card.jobs[0])+jobBadgeHTML(card.jobs[0])+
-    '</span><span class="half half2">'+personSVG(card.jobs[1])+jobBadgeHTML(card.jobs[1])+"</span></span>";
+  return '<span class="cardArt dual"><span class="half half1">'+personSVG(card.jobs[0])+
+    '</span><span class="half half2">'+personSVG(card.jobs[1])+"</span>"+
+    jobBadgeHTML(card.jobs[0],"badgeTR")+jobBadgeHTML(card.jobs[1],"badgeBL")+"</span>";
 }
 function miniHTML(card,meta){
   var title=card.jobs.map(function(j){return bld(j).job;}).join("／");
