@@ -296,9 +296,9 @@ var BLD=[
 var BOT_NAMES=["麥子","酒香","藥草","瞭望","騎士長","店小二"];
 var AV_COLORS=["#c93b6e","#147a6c","#2f6fd0","#c25e10"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
-var SPEEDS=[["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]];
-function speedFactor(sp){return sp==="xslow"?3:sp==="slow"?2:sp==="fast"?0.5:1;}
-function speedName(sp){return sp==="xslow"?"超慢（思考3倍）":sp==="slow"?"慢（思考2倍）":sp==="fast"?"快（思考0.5倍）":"中（思考1倍）";}
+var SPEEDS=[["xslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]];
+function speedFactor(sp){return sp==="xslow"?6:sp==="slow"?4:sp==="fast"?1:2;}
+function speedName(sp){return sp==="xslow"?"超慢":sp==="slow"?"慢":sp==="fast"?"快":"中";}
 var PEER_PREFIX="bi-xia-majesty-v2-";
 function bld(id){return BLD[id-1];}
 function normalizeSides(mode,sides){
