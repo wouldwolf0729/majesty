@@ -241,15 +241,9 @@ img,svg{max-width:100%}
 .cardArt{position:relative;width:100%;height:112px;display:flex;align-items:flex-end;justify-content:center}
 .cardArt>svg{height:112px;width:auto;max-width:94%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 .jobBadge{position:absolute;top:0;right:2px;width:34px;height:40px;display:flex;align-items:center;justify-content:center;background:#f6e3ae;font-size:17px;font-weight:900;padding-bottom:7px;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));z-index:2}
-.cardArt.dual{height:124px;display:block}
-.cardArt .half{position:absolute;width:62%;height:88px;display:flex;align-items:flex-end;justify-content:center}
-.cardArt .half>svg{height:88px;width:auto;max-width:100%}
-.cardArt .half1{left:0;top:0}
-.cardArt .half2{right:0;bottom:0;transform:rotate(180deg)}
-.cardArt .half .jobBadge{width:28px;height:33px;font-size:14px}
 .rcard .jname{background:rgba(0,0,0,.3);border-radius:999px;padding:2px 12px}
 .rcard .jsub{background:rgba(0,0,0,.24);border-radius:999px;padding:1px 10px;font-weight:800}
-@media(max-width:640px){.rcard{min-height:198px}.cardArt{height:92px}.cardArt>svg{height:92px}.cardArt.dual{height:104px}.cardArt .half{height:74px}.cardArt .half>svg{height:74px}.jobBadge{width:28px;height:33px;font-size:14px}}
+@media(max-width:640px){.rcard{min-height:198px}.cardArt{height:92px}.cardArt>svg{height:92px}.jobBadge{width:28px;height:33px;font-size:14px}}
 /* ---- 王國人手小人物卡 ---- */
 .crew .mini{width:32px;height:45px;background:#fff6dd;color:#3a2a05;padding:1px 0 0;overflow:hidden}
 .crew .mini svg{height:30px;width:auto;display:block;margin:0 auto}
@@ -265,18 +259,24 @@ img,svg{max-width:100%}
 .rcard{min-width:0}
 .rcard .era{white-space:normal;text-align:center;line-height:1.3}
 @media(max-width:640px){.rowGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* ---- 雙職業卡修正：兩人物完整露出、徽章放空角落、名稱費用在底部條 ---- */
-.cardArt.dual{height:154px;flex:none}
-.cardArt.dual .half{width:60%;height:84px}
-.cardArt.dual .half>svg{height:84px;background:radial-gradient(ellipse at 50% 55%,rgba(255,246,221,.95) 52%,rgba(255,246,221,0) 72%);border-radius:50%}
-.cardArt.dual .jobBadge{width:30px;height:36px;font-size:15px;z-index:3}
-.cardArt.dual .badgeTR{top:0;right:0;left:auto;bottom:auto}
-.cardArt.dual .badgeBL{bottom:0;left:0;top:auto;right:auto}
-.dualFoot{align-self:stretch;margin:2px -5px -9px;padding:7px 6px 9px;background:rgba(0,0,0,.42);border-top:2px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;gap:4px}
+/* ---- 雙職業卡：上下兩半各一完整人物（不重疊、不倒轉、不斜切人物，只背景斜分） ---- */
+.cardArt.dual{height:166px;flex:none;display:flex;flex-direction:column;align-items:stretch}
+.cardArt.dual .half{position:relative;width:100%;height:83px;flex:none;display:flex;align-items:flex-end;overflow:visible;transform:none}
+.cardArt.dual .half1{justify-content:flex-start;padding-left:1px;background:radial-gradient(circle at 36% 58%,rgba(255,246,221,.92),rgba(255,246,221,0) 66%)}
+.cardArt.dual .half2{justify-content:flex-end;padding-right:1px;background:radial-gradient(circle at 64% 58%,rgba(255,246,221,.92),rgba(255,246,221,0) 66%)}
+.cardArt.dual .half>svg{height:81px;width:auto;max-width:78%;background:none;border-radius:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.cardArt.dual .jobBadge{width:25px;height:30px;font-size:13px;padding-bottom:6px;z-index:3}
+.cardArt.dual .badgeTR{top:1px;right:1px;left:auto;bottom:auto}
+.cardArt.dual .badgeBL{bottom:1px;left:1px;top:auto;right:auto}
+.dualFoot{align-self:stretch;margin:auto -5px -9px;padding:7px 6px 9px;background:rgba(0,0,0,.42);border-top:2px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;gap:4px}
 .dualFoot .jname,.dualFoot .jsub{background:none;padding:0}
 .dualFoot .costBadge{margin-top:2px}
 .dualFoot .onMeeple{position:static}
-@media(max-width:640px){.cardArt.dual{height:140px}.cardArt.dual .half{height:76px}.cardArt.dual .half>svg{height:76px}.cardArt.dual .jobBadge{width:26px;height:31px;font-size:13px}}
+.crew .mini.dualMini{width:48px}
+.crew .mini .dm svg{height:24px;margin:0 -1px}
+.ownFace{display:inline-flex;gap:2px;flex:none}
+@media(max-width:640px){.cardArt.dual{height:158px}.cardArt.dual .half{height:79px}.cardArt.dual .half>svg{height:77px}.cardArt.dual .jobBadge{width:23px;height:28px;font-size:12px}}
+@media(max-height:540px) and (min-width:640px){.cardArt.dual{height:142px}.cardArt.dual .half{height:71px}.cardArt.dual .half>svg{height:69px}}
 </style>
 </head>
 <body>
@@ -1129,8 +1129,7 @@ function copyText(text,label){
   else fallback();
 }
 function inviteLink(code){
-  var base=location.href.split("?")[0].split("#")[0];
-  return base+"?room="+encodeURIComponent(code);
+  return "https://wouldwolf0729.github.io/majesty/?room="+encodeURIComponent(code);
 }
 function chatTime(ts){var d=new Date(ts||Date.now());function z(n){return(n<10?"0":"")+n;}return z(d.getHours())+":"+z(d.getMinutes());}
 function chatHTML(v){
@@ -1394,8 +1393,8 @@ function jobBadgeHTML(j,cls){return '<span class="jobBadge'+(cls?" "+cls:"")+'" 
 function cardArtHTML(card){
   if(card.jobs.length===1)return '<span class="cardArt">'+personSVG(card.jobs[0])+jobBadgeHTML(card.jobs[0])+"</span>";
   return '<span class="cardArt dual"><span class="half half1">'+personSVG(card.jobs[0])+
-    '</span><span class="half half2">'+personSVG(card.jobs[1])+"</span>"+
-    jobBadgeHTML(card.jobs[0],"badgeTR")+jobBadgeHTML(card.jobs[1],"badgeBL")+"</span>";
+    jobBadgeHTML(card.jobs[0],"badgeTR")+'</span><span class="half half2">'+personSVG(card.jobs[1])+
+    jobBadgeHTML(card.jobs[1],"badgeBL")+"</span></span>";
 }
 function miniHTML(card,meta){
   var title=card.jobs.map(function(j){return bld(j).job;}).join("／");
@@ -1442,7 +1441,7 @@ function modalHTML(){
     var p=G.players[m.seat],meta=bld(m.bld);
     var cards=m.bld===8?p.hospital:p.buildings[m.bld];
     var items=cards.length?cards.map(function(card){
-      return '<div class="ownItem"><span class="ownFace">'+personSVG(card.jobs[0])+"</span>"+
+      return '<div class="ownItem"><span class="ownFace">'+card.jobs.map(function(j){return personSVG(j);}).join("")+"</span>"+
       "<span>"+card.jobs.map(function(j){return bld(j).job+"（"+bld(j).name+"）";}).join("／")+
       (card.jobs.length>1?" — 雙職業，派駐在"+meta.name:"")+
       ' <span style="color:var(--mut);font-size:12px">時代 '+card.era+"</span></span></div>";
