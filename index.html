@@ -204,6 +204,67 @@ img,svg{max-width:100%}
 }
 @media(max-height:540px) and (min-width:640px){.pName{font-size:15px}.pMeta{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.rcard{transition:none}.rcard:not(:disabled):hover,.rcard.sel{transform:none}}
+/* ---- 建築實體牌樣式：橫幅＋場景圖＋人手＋羊皮紙圖示公式 ---- */
+.bld{display:flex;flex-direction:column;height:100%;background:#f3dfae;border:2px solid #8a6a35;border-radius:12px;color:#3a2a05;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.bld:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bld .bh{padding:7px 4px 6px;border-bottom:2px solid rgba(0,0,0,.25)}
+.bld .bh .bn{font-size:17px}
+.bld .bh .bj{font-size:11.5px;font-weight:800}
+.scene{display:block;width:100%;height:88px;background:#bfe3f2}
+.crew{display:flex;align-items:center;gap:6px;min-height:48px;padding:5px 7px;background:#fff6dd;border-top:2px solid rgba(138,106,53,.35);border-bottom:1px solid rgba(138,106,53,.35)}
+.crew .miniCards{flex:1;min-width:0;min-height:0;justify-content:flex-start}
+.crew .mini{width:27px;height:36px;font-size:15px;border-radius:5px;margin-left:-7px;border-color:rgba(255,255,255,.9)}
+.crew .mini:first-child{margin-left:0}
+.crew .mini small{font-size:8px}
+.crew .emptySlot{padding:0;font-size:12.5px;color:#7a6a45;font-weight:800}
+.bCount{margin:0;flex:none;background:#14161a;color:#ffdf8e;border-radius:999px;padding:3px 10px;font-size:15px}
+.parch{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 4px 7px;background:linear-gradient(180deg,#f8e7b8,#f0d894);color:#3a2a05}
+.fxLine{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;min-height:30px;font-weight:900;font-size:15px}
+.fxWord{font-size:13.5px;font-weight:900}
+.fxTag{display:inline-block;background:#7a4a21;color:#fff;border-radius:6px;padding:2px 9px;font-size:11.5px;font-weight:900;letter-spacing:.08em}
+.shield{display:inline-flex;align-items:center;justify-content:center;width:26px;height:30px;flex:none;color:#fff;font-size:13px;font-weight:900;padding-bottom:5px;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.coin{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 4px;flex:none;border-radius:999px;background:radial-gradient(circle at 35% 30%,#f0764f,#d94f30 70%);border:2px solid #fff3d6;color:#fff;font-size:14px;font-weight:900;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.coin.neg{background:radial-gradient(circle at 35% 30%,#8d939e,#5d6470 70%)}
+.fxCap{font-size:10px;line-height:1.4;color:#6b5626;padding:0 5px;font-weight:700}
+.bFoot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 7px;background:#e8cf92;border-top:1px solid rgba(138,106,53,.45);font-size:11px;font-weight:900;color:#5a4218}
+.bFoot .coin{min-width:26px;height:26px;font-size:13px}
+.numSide{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff6dd;border:2px solid #8a6a35;color:#5a4218;font-size:12px;font-weight:900;vertical-align:-6px;margin-right:3px}
+.bld.hosp .parch{background:linear-gradient(180deg,#e3e3e3,#cfcfcf)}
+.bld.hosp .bFoot{background:#c4c4c4;color:#3f444c}
+.bld.hosp .fxCap{color:#4c5158}
+.modal .kGrid{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.scene{height:96px}.modal .kGrid{grid-template-columns:repeat(2,1fr)}}
+/* ---- 招募列人物卡：單職業人物＋盾牌徽章／雙職業斜分 ---- */
+.rcard{min-height:216px;border-color:#e8d9b0;padding:10px 5px 9px;gap:4px}
+.rcard .era{background:rgba(0,0,0,.32);border-radius:999px;padding:2px 10px}
+.onMeeple{position:absolute;top:6px;left:6px;z-index:3}
+.cardArt{position:relative;width:100%;height:112px;display:flex;align-items:flex-end;justify-content:center}
+.cardArt>svg{height:112px;width:auto;max-width:94%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.jobBadge{position:absolute;top:0;right:2px;width:34px;height:40px;display:flex;align-items:center;justify-content:center;background:#f6e3ae;font-size:17px;font-weight:900;padding-bottom:7px;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));z-index:2}
+.cardArt.dual{height:124px;display:block}
+.cardArt .half{position:absolute;width:62%;height:88px;display:flex;align-items:flex-end;justify-content:center}
+.cardArt .half>svg{height:88px;width:auto;max-width:100%}
+.cardArt .half1{left:0;top:0}
+.cardArt .half2{right:0;bottom:0;transform:rotate(180deg)}
+.cardArt .half .jobBadge{width:28px;height:33px;font-size:14px}
+.rcard .jname{background:rgba(0,0,0,.3);border-radius:999px;padding:2px 12px}
+.rcard .jsub{background:rgba(0,0,0,.24);border-radius:999px;padding:1px 10px;font-weight:800}
+@media(max-width:640px){.rcard{min-height:198px}.cardArt{height:92px}.cardArt>svg{height:92px}.cardArt.dual{height:104px}.cardArt .half{height:74px}.cardArt .half>svg{height:74px}.jobBadge{width:28px;height:33px;font-size:14px}}
+/* ---- 王國人手小人物卡 ---- */
+.crew .mini{width:32px;height:45px;background:#fff6dd;color:#3a2a05;padding:1px 0 0;overflow:hidden}
+.crew .mini svg{height:30px;width:auto;display:block;margin:0 auto}
+.crew .mini small{font-size:9.5px;font-weight:900;line-height:1.15}
+.crew .mini.dualMini{width:38px;color:#fff}
+.crew .mini .dm{display:flex;justify-content:center}
+.crew .mini .dm svg{height:30px;margin:0 -3px}
+.crew .mini.hurt{background:#d8d8d8!important;color:#4c5158}
+.crew .mini.hurt svg{filter:grayscale(.85)}
+.ownFace svg{height:40px;width:auto;display:block}
+@media(max-width:640px){.kGrid{grid-template-columns:repeat(2,1fr)}.modal .kGrid{grid-template-columns:repeat(2,1fr)}}
+.rowGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.rcard{min-width:0}
+.rcard .era{white-space:normal;text-align:center;line-height:1.3}
+@media(max-width:640px){.rowGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1178,7 +1239,7 @@ function renderGame(v){
       ((canPick&&afford)?"":"disabled")+">"+
       (slot.meeples?'<span class="onMeeple">幫手 ×'+slot.meeples+"</span>":"")+
       '<span class="era">時代 '+card.era+" ・ 第 "+(i+1)+" 張</span>"+
-      '<span class="faces">'+card.jobs.map(function(j){return '<span class="face" style="color:'+bld(j).color+'">'+bld(j).icon+"</span>";}).join("")+"</span>"+
+      cardArtHTML(card)+
       '<span class="jname">'+card.jobs.map(function(j){return bld(j).job;}).join("／")+"</span>"+
       '<span class="jsub">'+card.jobs.map(function(j){return bld(j).name;}).join(" 或 ")+"</span>"+
       '<span class="costBadge'+(i===0?" free":"")+'">'+(i===0?"免費":"付 "+i+" 名幫手")+"</span></button>";
@@ -1247,29 +1308,109 @@ function renderGame(v){
   html+=chatHTML(v);
   return html;
 }
+/* ---- 原創圖示：職業盾牌、金錢紅圈、米寶、全員、場景、人物 ---- */
+function shHTML(j){return '<span class="shield" style="background:'+bld(j).color+'" title="'+bld(j).job+'">'+bld(j).icon+"</span>";}
+function coinHTML(n){return '<span class="coin'+(n<0?" neg":"")+'">'+(n<0?"−"+(-n):n)+"</span>";}
+function meepleHTML(){return '<svg width="21" height="25" viewBox="0 0 24 28" aria-label="幫手" role="img"><circle cx="12" cy="5" r="4.4" fill="#274b73"/><path d="M12 10c-4.6 0-7.4 2.6-7.4 6.2V27h5.2v-6.4h4.4V27h5.2V16.2C19.4 12.6 16.6 10 12 10z" fill="#274b73"/></svg>';}
+function allHTML(){return '<svg width="36" height="24" viewBox="0 0 40 26" aria-label="所有有此職業的玩家" role="img"><g fill="#4a3a5a"><circle cx="8" cy="6" r="3.6"/><path d="M8 10.5C4.8 10.5 2.6 12.6 2.6 15.6V25h4V19h2.8v6h4v-9.4c0-3-2.2-5.1-5.4-5.1z"/></g><g fill="#274b73"><circle cx="20" cy="5" r="4"/><path d="M20 10c-3.6 0-5.9 2.3-5.9 5.6V25h4.3v-6.4h3.2V25h4.3v-9.4C25.9 12.3 23.6 10 20 10z"/></g><g fill="#7a4a21"><circle cx="32" cy="6" r="3.6"/><path d="M32 10.5c-3.2 0-5.4 2.1-5.4 5.1V25h4v-6h2.8v6h4v-9.4c0-3-2.2-5.1-5.4-5.1z"/></g></svg>';}
+function fxTag(t){return '<div class="fxLine"><span class="fxTag">'+t+"</span></div>";}
+function fxLine(inner){return '<div class="fxLine">'+inner+"</div>";}
+function formulaHTML(id,settings){
+  var sd=sideOf(id,settings),E='<span class="fxWord">每</span>',AR='<span>→</span>',PL='<span>+</span>';
+  if(sd==="A"){
+    if(id===1)return fxLine(E+shHTML(1)+AR+coinHTML(2));
+    if(id===2)return fxLine(E+shHTML(2)+AR+coinHTML(2)+PL+meepleHTML())+fxLine(allHTML()+shHTML(1)+AR+coinHTML(2));
+    if(id===3)return fxTag("治癒最上傷患")+fxLine(E+shHTML(1)+shHTML(2)+shHTML(3)+AR+coinHTML(2));
+    if(id===4)return fxTag("防禦")+fxLine(E+shHTML(4)+shHTML(5)+shHTML(6)+AR+coinHTML(2));
+    if(id===5)return fxTag("攻擊")+fxLine(E+shHTML(5)+AR+coinHTML(3));
+    if(id===6)return fxLine(E+shHTML(6)+AR+coinHTML(4))+fxLine(allHTML()+shHTML(2)+AR+coinHTML(3));
+    if(id===7)return fxLine(E+shHTML(7)+AR+coinHTML(5)+PL+meepleHTML());
+    return fxTag("遊戲結束")+fxLine(E+shHTML(8)+AR+coinHTML(-1));
+  }
+  if(id===1)return fxLine(E+shHTML(1)+AR+coinHTML(2))+fxLine(allHTML()+shHTML(3)+AR+coinHTML(3));
+  if(id===2)return fxLine(E+shHTML(1)+shHTML(2)+AR+meepleHTML())+fxLine('<span class="fxTag">同時有</span>'+shHTML(6)+PL+shHTML(7)+AR+coinHTML(10));
+  if(id===3)return fxTag("治癒最上傷患")+fxLine(E+shHTML(3)+AR+coinHTML(3));
+  if(id===4)return fxTag("防禦")+fxLine(E+shHTML(2)+shHTML(3)+shHTML(4)+AR+coinHTML(2))+fxLine(allHTML()+shHTML(6)+AR+coinHTML(3));
+  if(id===5)return fxTag("攻擊")+fxLine(E+shHTML(5)+shHTML(6)+shHTML(7)+AR+coinHTML(3));
+  if(id===6)return fxLine(E+shHTML(6)+AR+'<span class="fxTag">自己最多職業人數</span>')+fxLine('<span class="fxWord">再</span><span>×</span>'+coinHTML(2));
+  if(id===7)return fxLine(coinHTML(1)+'<span>⇄</span>'+meepleHTML()+'<span class="fxTag">最多 5 次</span>')+fxLine(E+shHTML(7)+shHTML(8)+AR+coinHTML(4));
+  return fxTag("遊戲結束")+fxLine(E+shHTML(8)+AR+coinHTML(-2))+fxLine('<span class="fxWord">傷患最多再</span>'+coinHTML(-10));
+}
+function sceneSVG(meta){
+  var sky='<rect width="160" height="100" fill="#a8dcf2"/><circle cx="136" cy="18" r="11" fill="#ffe27a"/><ellipse cx="34" cy="18" rx="17" ry="6" fill="#ffffff" opacity=".85"/><ellipse cx="104" cy="12" rx="13" ry="5" fill="#ffffff" opacity=".7"/>';
+  var hills='<path d="M0 74 Q40 58 82 72 T160 70 V100 H0Z" fill="#7fbf5a"/><path d="M0 86 Q52 74 104 84 T160 84 V100 H0Z" fill="#5da244"/>';
+  var s="";
+  if(meta.id===1)s='<polygon points="70,92 76,44 86,44 92,92" fill="#e8dcc0"/><polygon points="72,46 81,32 90,46" fill="#a85a2a"/><rect x="77" y="72" width="8" height="12" fill="#7a4a21"/><g stroke="#8a5a33" stroke-width="4" stroke-linecap="round"><line x1="81" y1="40" x2="58" y2="16"/><line x1="81" y1="40" x2="104" y2="16"/><line x1="81" y1="40" x2="58" y2="64"/><line x1="81" y1="40" x2="104" y2="64"/></g><g fill="#f6e3ae"><rect x="52" y="10" width="13" height="8" transform="rotate(-42 58 14)"/><rect x="97" y="10" width="13" height="8" transform="rotate(42 104 14)"/><rect x="52" y="58" width="13" height="8" transform="rotate(42 58 62)"/><rect x="97" y="58" width="13" height="8" transform="rotate(-42 104 62)"/></g><circle cx="81" cy="40" r="4.5" fill="#5a3a18"/>';
+  else if(meta.id===2)s='<rect x="52" y="48" width="56" height="44" fill="#e8dcc0"/><polygon points="46,50 80,28 114,50" fill="#8a5a33"/><rect x="96" y="30" width="9" height="18" fill="#9a9a9a"/><rect x="74" y="68" width="13" height="24" fill="#6b4423"/><rect x="58" y="56" width="11" height="11" fill="#ffe27a"/><ellipse cx="42" cy="80" rx="13" ry="15" fill="#a06a35"/><path d="M30 72h24M30 88h24" stroke="#6b4423" stroke-width="3"/><ellipse cx="122" cy="84" rx="10" ry="12" fill="#b57a3e"/><path d="M113 78h18M113 90h18" stroke="#6b4423" stroke-width="3"/>';
+  else if(meta.id===3)s='<circle cx="126" cy="46" r="20" fill="#3e7d3b"/><circle cx="112" cy="58" r="14" fill="#4c9448"/><rect x="122" y="58" width="7" height="26" fill="#6b4423"/><path d="M38 92 V66 Q38 40 66 40 Q94 40 94 66 V92Z" fill="#d9c49a"/><path d="M32 62 Q66 26 100 62 Q66 50 32 62Z" fill="#8a6a35"/><rect x="59" y="70" width="14" height="22" rx="6" fill="#5a3a18"/><circle cx="82" cy="64" r="5" fill="#ffe27a"/><circle cx="30" cy="86" r="4" fill="#7fd08a"/><circle cx="104" cy="90" r="4" fill="#7fd08a"/>';
+  else if(meta.id===4)s='<rect x="64" y="34" width="34" height="58" fill="#d9cbb2"/><g fill="#c4b294"><rect x="62" y="26" width="9" height="12"/><rect x="76" y="26" width="9" height="12"/><rect x="91" y="26" width="9" height="12"/></g><polygon points="58,28 81,8 104,28" fill="#b5493a"/><line x1="81" y1="8" x2="81" y2="0" stroke="#5a3a18" stroke-width="2.5"/><polygon points="81,0 94,4 81,8" fill="#2f6fd0"/><rect x="75" y="48" width="12" height="15" rx="5" fill="#3a4a5a"/><rect x="75" y="74" width="12" height="18" fill="#6b4423"/><rect x="30" y="64" width="26" height="28" fill="#e8dcc0"/><polygon points="27,66 43,52 59,66" fill="#8a5a33"/><rect x="110" y="70" width="22" height="22" fill="#e8dcc0"/><polygon points="107,72 121,59 135,72" fill="#8a5a33"/>';
+  else if(meta.id===5)s='<polygon points="22,92 48,52 74,92" fill="#e8dcc0"/><polygon points="48,52 74,92 60,92" fill="#cbb894"/><polygon points="86,92 112,52 138,92" fill="#e8dcc0"/><polygon points="112,52 138,92 124,92" fill="#cbb894"/><polygon points="42,92 48,74 54,92" fill="#5a3a18"/><polygon points="106,92 112,74 118,92" fill="#5a3a18"/><line x1="48" y1="52" x2="48" y2="38" stroke="#5a3a18" stroke-width="2.5"/><polygon points="48,38 62,42 48,46" fill="#cf3a3a"/><line x1="112" y1="52" x2="112" y2="38" stroke="#5a3a18" stroke-width="2.5"/><polygon points="112,38 126,42 112,46" fill="#cf3a3a"/><g stroke="#d7dde6" stroke-width="4" stroke-linecap="round"><line x1="70" y1="66" x2="90" y2="86"/><line x1="90" y1="66" x2="70" y2="86"/></g><g stroke="#7a4a21" stroke-width="4" stroke-linecap="round"><line x1="66" y1="62" x2="72" y2="68"/><line x1="94" y1="62" x2="88" y2="68"/></g>';
+  else if(meta.id===6)s='<rect x="46" y="50" width="62" height="42" fill="#f0e2c4"/><polygon points="40,52 77,28 114,52" fill="#a85a2a"/><rect x="70" y="68" width="14" height="24" fill="#6b4423"/><rect x="52" y="58" width="11" height="11" fill="#ffe27a"/><rect x="91" y="58" width="11" height="11" fill="#ffe27a"/><line x1="124" y1="92" x2="124" y2="48" stroke="#6b4423" stroke-width="4"/><line x1="112" y1="50" x2="136" y2="50" stroke="#6b4423" stroke-width="4"/><rect x="116" y="54" width="16" height="15" rx="3" fill="#c98a3a"/><path d="M132 57q8 4 0 9" fill="none" stroke="#c98a3a" stroke-width="3.5"/><ellipse cx="124" cy="54" rx="8" ry="3.4" fill="#fff6dd"/>';
+  else if(meta.id===7)s='<rect x="58" y="42" width="44" height="50" fill="#e9e4f2"/><rect x="40" y="54" width="20" height="38" fill="#ddd4ee"/><rect x="100" y="54" width="20" height="38" fill="#ddd4ee"/><polygon points="36,56 50,36 64,56" fill="#7b4bb5"/><polygon points="96,56 110,36 124,56" fill="#7b4bb5"/><polygon points="54,44 80,20 106,44" fill="#8f63c7"/><line x1="80" y1="20" x2="80" y2="10" stroke="#5a3a18" stroke-width="2.5"/><polygon points="80,10 93,13.5 80,17" fill="#f2c14e"/><path d="M72 92V76a8 8 0 0 1 16 0v16Z" fill="#5a3a7a"/><rect x="76" y="50" width="8" height="11" rx="4" fill="#ffe27a"/><rect x="46" y="64" width="8" height="10" rx="4" fill="#ffe27a"/><rect x="106" y="64" width="8" height="10" rx="4" fill="#ffe27a"/>';
+  else s='<rect x="48" y="52" width="64" height="40" fill="#e6e2d8"/><polygon points="42,54 80,32 118,54" fill="#6b7280"/><rect x="73" y="70" width="14" height="22" fill="#4c5158"/><rect x="54" y="60" width="11" height="11" fill="#cfd8e3"/><rect x="95" y="60" width="11" height="11" fill="#cfd8e3"/><circle cx="80" cy="46" r="11" fill="#ffffff"/><path d="M80 39v14M73 46h14" stroke="#cf3a3a" stroke-width="5" stroke-linecap="round"/>';
+  return '<svg class="scene" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+meta.name+'">'+sky+hills+s+"</svg>";
+}
+function personSVG(j){
+  var skin="#f2c49b",body="",head="",prop="";
+  var clothes={1:"#2f5aa8",2:"#8a5a33",3:"#2e7d3b",4:"#2f6fd0",5:"#9aa7b5",6:"#b57a3e",7:"#7b4bb5"}[j];
+  body='<path d="M50 46c-15 0-24 10-26 26l-2 34h56l-2-34c-2-16-11-26-26-26z" fill="'+clothes+'"/>';
+  head='<circle cx="50" cy="30" r="15" fill="'+skin+'"/><circle cx="45" cy="30" r="1.8" fill="#333"/><circle cx="55" cy="30" r="1.8" fill="#333"/><path d="M45 37q5 4 10 0" fill="none" stroke="#a85a4a" stroke-width="2" stroke-linecap="round"/>';
+  if(j===1){head+='<ellipse cx="50" cy="18" rx="24" ry="6" fill="#e9c96a"/><path d="M37 18a13 10 0 0 1 26 0Z" fill="#f2d67e"/>';
+    body+='<path d="M40 62h20l3 44H37Z" fill="#f6eedd"/>';
+    prop='<g stroke="#d9a93a" stroke-width="2.6" stroke-linecap="round"><line x1="74" y1="104" x2="80" y2="58"/><line x1="82" y1="104" x2="88" y2="62"/><line x1="66" y1="104" x2="70" y2="64"/></g><g fill="#f2c14e"><ellipse cx="80" cy="52" rx="4" ry="8"/><ellipse cx="88" cy="56" rx="4" ry="8"/><ellipse cx="70" cy="58" rx="4" ry="8"/><ellipse cx="75" cy="64" rx="3.6" ry="7"/><ellipse cx="84" cy="70" rx="3.6" ry="7"/></g>';}
+  else if(j===2){head+='<path d="M35 26a15 13 0 0 1 30 0l-4-9H39Z" fill="#6b4423"/>';
+    prop='<ellipse cx="50" cy="86" rx="19" ry="21" fill="#a06a35"/><path d="M32 74h36M32 98h36" stroke="#6b4423" stroke-width="4"/><path d="M50 65v42" stroke="#8a5a33" stroke-width="3"/>';}
+  else if(j===3){head='<path d="M50 6C34 6 28 24 30 44l8 8c-3-16 1-30 12-30s15 14 12 30l8-8c2-20-4-38-20-38z" fill="#1f5c2a"/>'+head;
+    prop='<path d="M30 84h40l-5 20H35Z" fill="#333a40"/><ellipse cx="50" cy="84" rx="20" ry="5" fill="#57b368"/><circle cx="42" cy="76" r="4" fill="#7fd08a"/><circle cx="54" cy="70" r="5" fill="#7fd08a"/><circle cx="62" cy="78" r="3.4" fill="#a8e6b0"/><line x1="66" y1="58" x2="56" y2="84" stroke="#8a5a33" stroke-width="4" stroke-linecap="round"/>';}
+  else if(j===4){head+='<path d="M34 30a16 15 0 0 1 32 0l-3 6H37Z" fill="#b9c6d4"/><rect x="47" y="12" width="6" height="10" fill="#8fa3b8"/>';
+    prop='<line x1="80" y1="106" x2="80" y2="26" stroke="#8a5a33" stroke-width="4"/><polygon points="80,8 86,26 74,26" fill="#d7dde6"/><path d="M24 58h26v22c0 12-8 18-13 21-5-3-13-9-13-21Z" fill="#2f6fd0" stroke="#f6e3ae" stroke-width="3"/><path d="M37 66v24M28 76h18" stroke="#f6e3ae" stroke-width="4"/>';}
+  else if(j===5){head+='<path d="M34 32a16 16 0 0 1 32 0v10H34Z" fill="#c3cedb"/><rect x="38" y="32" width="24" height="4" fill="#5a6a7a"/><path d="M50 14q14-10 22 0-12 2-22 6Z" fill="#cf3a3a"/>';
+    body+='<path d="M38 58h24M40 72h20" stroke="#7e8fa3" stroke-width="4"/>';
+    prop='<line x1="74" y1="100" x2="92" y2="52" stroke="#d7dde6" stroke-width="6" stroke-linecap="round"/><line x1="66" y1="92" x2="82" y2="100" stroke="#7a4a21" stroke-width="5" stroke-linecap="round"/><path d="M16 60h24v20c0 11-7 17-12 20-5-3-12-9-12-20Z" fill="#cf3a3a" stroke="#f6e3ae" stroke-width="3"/>';}
+  else if(j===6){head+='<path d="M36 24a14 11 0 0 1 28 0Z" fill="#5a3a18"/>';
+    body+='<path d="M39 60h22l3 46H36Z" fill="#f6eedd"/>';
+    prop='<rect x="66" y="66" width="20" height="22" rx="4" fill="#c98a3a"/><path d="M86 71q11 5 0 13" fill="none" stroke="#c98a3a" stroke-width="4.5"/><ellipse cx="76" cy="66" rx="10" ry="4.5" fill="#fff6dd"/><circle cx="70" cy="62" r="4" fill="#fff6dd"/><circle cx="80" cy="61" r="4.6" fill="#fff6dd"/>';}
+  else{head+='<path d="M36 20l4-12 7 8 5-12 5 12 7-8 4 12Z" fill="#f2c14e" stroke="#c9962a" stroke-width="1.6"/>';
+    body+='<path d="M50 48l-9 58h18Z" fill="#f6eedd"/><g fill="#4a3a5a"><circle cx="45" cy="66" r="2"/><circle cx="53" cy="78" r="2"/><circle cx="46" cy="90" r="2"/></g>';
+    prop='<line x1="80" y1="104" x2="80" y2="44" stroke="#c9962a" stroke-width="4"/><circle cx="80" cy="38" r="7" fill="#f2c14e"/><circle cx="80" cy="38" r="3" fill="#b5493a"/>';}
+  return '<svg viewBox="0 0 100 110" role="img" aria-label="'+bld(j).job+'">'+body+head+prop+"</svg>";
+}
+function jobBadgeHTML(j){return '<span class="jobBadge" style="color:'+bld(j).color+'" title="'+bld(j).job+'">'+bld(j).icon+"</span>";}
+function cardArtHTML(card){
+  if(card.jobs.length===1)return '<span class="cardArt">'+personSVG(card.jobs[0])+jobBadgeHTML(card.jobs[0])+"</span>";
+  return '<span class="cardArt dual"><span class="half half1">'+personSVG(card.jobs[0])+jobBadgeHTML(card.jobs[0])+
+    '</span><span class="half half2">'+personSVG(card.jobs[1])+jobBadgeHTML(card.jobs[1])+"</span></span>";
+}
+function miniHTML(card,meta){
+  var title=card.jobs.map(function(j){return bld(j).job;}).join("／");
+  if(card.jobs.length===1)
+    return '<span class="mini'+(meta.id===8?" hurt":"")+'" title="'+title+'">'+personSVG(card.jobs[0])+"<small>"+bld(card.jobs[0]).icon+"</small></span>";
+  var bg="linear-gradient(135deg,"+bld(card.jobs[0]).color+" 50%,"+bld(card.jobs[1]).color+" 50%)";
+  return '<span class="mini dualMini'+(meta.id===8?" hurt":"")+'" style="background:'+bg+'" title="'+title+'"><span class="dm">'+
+    personSVG(card.jobs[0])+personSVG(card.jobs[1])+"</span><small>"+card.jobs.map(function(j){return bld(j).icon;}).join("·")+"</small></span>";
+}
 function kingdomHTML(p,title,seat,isMe,settings){
   var types=0;for(var b=1;b<=7;b++)if(p.buildings[b].length)types++;
   var cells=BLD.map(function(meta){
     var cards=meta.id===8?p.hospital:p.buildings[meta.id];
-    var minis=cards.map(function(card){
-      return '<span class="mini'+(meta.id===8?" hurt":"")+'" style="background:'+meta.color+'" title="'+
-        card.jobs.map(function(j){return bld(j).job;}).join("／")+'">'+meta.icon+
-        (card.jobs.length>1?"<small>"+card.jobs.map(function(j){return bld(j).icon;}).join("·")+"</small>":"")+"</span>";
-    }).join("");
+    var minis=cards.map(function(card){return miniHTML(card,meta);}).join("");
     var sd=sideOf(meta.id,settings),bn=bonusOf(meta.id,settings);
-    return '<button class="bld" data-act="viewBuilding" data-v="'+seat+":"+meta.id+'">'+
-      '<div class="bh" style="background:'+meta.color+'"><div class="bn">'+meta.id+" "+meta.name+'<span class="sideTag">'+sd+' 面</span></div><div class="bj">'+meta.job+"</div></div>"+
-      '<div class="stack"><div class="miniCards">'+(minis||'<span class="emptySlot">尚無人手</span>')+"</div>"+
-      '<div class="bCount">× '+cards.length+"</div></div>"+
-      '<div class="bEff">'+effOf(meta.id,settings)+"</div>"+
-      (bn?'<div class="bBonus">人數最多 +'+bn+" 元</div>":'<div class="bBonus">'+(sd==="B"?"每名傷患 −2 元・最多再 −10":"每名傷患 −1 元")+"</div>")+"</button>";
+    var footRight=bn?("人數最多 "+coinHTML(bn)):(sd==="B"?("最多再 "+coinHTML(-10)):("每名 "+coinHTML(-1)));
+    return '<button class="bld'+(meta.id===8?" hosp":"")+'" data-act="viewBuilding" data-v="'+seat+":"+meta.id+
+      '" aria-label="'+meta.id+" "+meta.name+" "+sd+" 面："+effOf(meta.id,settings)+(bn?"；人數最多獎勵 "+bn+" 元":"")+'">'+
+      '<div class="bh" style="background:'+meta.color+'"><div class="bn">'+meta.name+'<span class="sideTag">'+sd+' 面</span></div><div class="bj">'+meta.job+"</div></div>"+
+      sceneSVG(meta)+
+      '<div class="crew"><div class="miniCards">'+(minis||'<span class="emptySlot">尚無人手</span>')+"</div>"+
+      '<span class="bCount">× '+cards.length+"</span></div>"+
+      '<div class="parch">'+formulaHTML(meta.id,settings)+'<div class="fxCap">'+effOf(meta.id,settings)+"</div></div>"+
+      '<div class="bFoot"><span><span class="numSide">'+meta.id+"</span>"+sd+' 面</span><span>'+footRight+"</span></div></button>";
   }).join("");
   return '<div class="kingdom"><div class="kHead"><span class="kt">'+esc(title)+'</span>'+
     '<span class="kStat">'+p.money+' <small>元</small></span>'+
     '<span class="kStat">幫手 '+p.meeple+' <small>/ 5</small></span>'+
     '<span class="kStat">已招募 '+p.recruited+' <small>/ 12 名</small></span>'+
     '<span class="kStat">'+types+' <small>種建築有人（多樣性 '+(types*types)+' 分）</small></span></div>'+
-    '<div class="kSub">'+esc(sideSummary(settings))+" ・ "+(isMe?"這是你買下的每一張牌：疊在各建築下，雙職業牌會標出兩種職業。點建築可看全部名單。":"點建築可看全部名單。")+"</div>"+
+    '<div class="kSub">'+esc(sideSummary(settings))+" ・ 圖示：盾牌＝職業、紅圈＝金錢、米寶＝幫手、人群＝所有有該職業的玩家、右下紅圈＝人數最多獎勵。"+(isMe?"買下的牌疊在各建築下，點建築可看全部名單。":"點建築可看全部名單。")+"</div>"+
     '<div class="kGrid">'+cells+"</div></div>";
 }
 function modalHTML(){
@@ -1285,13 +1426,15 @@ function modalHTML(){
     var p=G.players[m.seat],meta=bld(m.bld);
     var cards=m.bld===8?p.hospital:p.buildings[m.bld];
     var items=cards.length?cards.map(function(card){
-      return '<div class="ownItem"><span class="dot" style="background:'+meta.color+'">'+meta.icon+"</span>"+
+      return '<div class="ownItem"><span class="ownFace">'+personSVG(card.jobs[0])+"</span>"+
       "<span>"+card.jobs.map(function(j){return bld(j).job+"（"+bld(j).name+"）";}).join("／")+
       (card.jobs.length>1?" — 雙職業，派駐在"+meta.name:"")+
       ' <span style="color:var(--mut);font-size:12px">時代 '+card.era+"</span></span></div>";
     }).join(""):'<p style="color:var(--mut)">這棟建築目前沒有人手。</p>';
     return '<div class="modalBg" data-act="closeModalBg"><div class="modal"><h3>'+esc(p.name)+" 的 "+meta.id+" "+meta.name+"（× "+cards.length+"）</h3>"+
-    '<p style="color:var(--mut);line-height:1.6">'+sideOf(meta.id,C.view.settings)+" 面："+effOf(meta.id,C.view.settings)+(bonusOf(meta.id,C.view.settings)?"；人數最多獎勵 "+bonusOf(meta.id,C.view.settings)+" 元。":"")+'</p><div class="ownList">'+items+"</div>"+
+    '<p style="color:var(--mut);line-height:1.6">'+sideOf(meta.id,C.view.settings)+" 面："+effOf(meta.id,C.view.settings)+(bonusOf(meta.id,C.view.settings)?"；人數最多獎勵 "+bonusOf(meta.id,C.view.settings)+" 元。":"")+'</p>'+
+    '<div class="parch" style="border-radius:12px;margin-bottom:12px">'+formulaHTML(meta.id,C.view.settings)+"</div>"+
+    '<div class="ownList">'+items+"</div>"+
     '<div class="rowBtns"><button class="smallBtn" data-act="closeModal">關閉</button></div></div></div>';
   }
   if(m.type==="player"){
