@@ -283,7 +283,7 @@ function buildDeck(playerCount){
   return makeDeck(d1count,0.15,1).concat(makeDeck(d2count,0.35,2));
 }
 var C={screen:"home",view:null,mySeat:-1,isHost:false,solo:false,code:"",peer:null,conn:null,error:"",busy:false,
-       name:"",homeCount:4,homeDiff:"medium",homeSpeed:"medium",joinCode:"",note:"",notice:"",copied:"",hostSeat:0,snapshot:null,leaving:false,reconnecting:false,lastGameId:0,homeSideMode:"A",homeSides:["A","A","A","A","A","A","A","A"],selRow:-1,modal:null,confirm:null,chatDraft:"",chatForceScroll:false};
+       name:"",homeCount:4,homeDiff:"medium",homeSpeed:"medium",joinCode:"",inviteCode:"",note:"",notice:"",copied:"",hostSeat:0,snapshot:null,leaving:false,reconnecting:false,lastGameId:0,homeSideMode:"A",homeSides:["A","A","A","A","A","A","A","A"],selRow:-1,modal:null,confirm:null,chatDraft:"",chatForceScroll:false};
 var H=null,conns={},botTimer=null,countTimer=null,heartbeatTimer=null,reconnectTimer=null,reconnectAttempts=0;
 function newSeat(name,isBot,connId){return{name:name,isBot:!!isBot,connected:true,ready:false,connId:connId||null};}
 function newHostState(hostName,settings){
@@ -725,6 +725,14 @@ function readyConditions(){
   if(H.settings.botFill)return true;
   return H.seats.length>=H.settings.playerCount;
 }
+function updateCountdownText(){
+  /* 倒數中只更新秒數文字，不整頁重畫，否則「取消準備」按鈕一直被換掉會點不到 */
+  var el=document.getElementById("countBig");if(!el)return;
+  var end=(C.isHost&&H)?H.countdownEnd:(C.view?C.view.countdownEnd:0);
+  if(!end)return;
+  var remain=Math.max(0,Math.ceil((end-Date.now())/1000));
+  el.textContent=remain+" 秒後開始…";
+}
 function checkCountdown(){
   if(readyConditions()){
     if(!H.countdownEnd){H.countdownEnd=Date.now()+3000;
@@ -733,7 +741,7 @@ function checkCountdown(){
         if(!H||!H.countdownEnd){clearInterval(countTimer);return;}
         if(Date.now()>=H.countdownEnd){clearInterval(countTimer);H.countdownEnd=0;
           if(readyConditions()){startGameState();afterChange();}else afterChange();}
-        else if(C.isHost){C.view=makeView(C.mySeat);render();}
+        else if(C.isHost){updateCountdownText();}
       },200);
     }
   }else{H.countdownEnd=0;clearInterval(countTimer);}
@@ -1088,7 +1096,7 @@ function renderHome(){
     '<p style="color:var(--mut);font-size:13px;line-height:1.6">朋友開同一個連結、輸入房間碼就能加入，不用帳號。房主斷線會由其他真人自動接手，遊戲繼續。</p></div>'+
     '<div class="card"><h2>加入房間</h2>'+
     '<label class="f">房間碼</label><input type="text" id="codeInput" maxlength="8" placeholder="例如 AB3K7" value="'+esc(C.joinCode)+'" style="text-transform:uppercase;letter-spacing:.2em">'+
-    (C.joinCode?'<p style="color:var(--accentText);font-size:14px;font-weight:800">已自動帶入邀請連結的房間碼，填好名字按加入即可。</p>':"")+
+    ((C.inviteCode&&String(C.joinCode).trim().toUpperCase()===C.inviteCode)?'<p style="color:var(--accentText);font-size:14px;font-weight:800">已自動帶入邀請連結的房間碼，填好名字按加入即可。</p>':"")+
     '<button class="bigBtn" data-act="join" '+(C.busy?"disabled":"")+">"+(C.busy?"連線中…":"加入房間")+"</button>"+
     '<p style="color:var(--mut);font-size:13px;line-height:1.6">斷線了？用同一個名字和房間碼重新加入，就能回到原本的座位。</p></div>'+
   "</div>"+rulesHTML({sideMode:C.homeSideMode,sides:normalizeSides(C.homeSideMode,C.homeSides)});
@@ -1125,8 +1133,8 @@ function renderLobby(v){
   '<div style="text-align:center;color:var(--mut);font-size:13px;margin-bottom:6px">全員準備後 3 秒開始，可隨時取消準備；房主斷線會自動由真人接手</div>'+
   '<div class="sideSummary">'+esc(sideSummary(v.settings))+"</div>"+
   seatHTML+hostCtl+
-  (remain?'<div class="countBig">'+remain+" 秒後開始…</div>":"")+
-  (me?'<button class="bigBtn" data-act="ready">'+(me.ready?"取消準備":"準備好了")+"</button>":"")+
+  (remain?'<div class="countBig" id="countBig">'+remain+" 秒後開始…</div>":"")+
+  (me?'<button class="bigBtn" id="readyBtn" style="position:relative;z-index:2" data-act="ready">'+(me.ready?"取消準備":"準備好了")+"</button>":"")+
   "</div>"+chatHTML(v)+rulesHTML(v.settings);
 }
 function miniChips(p,seat){
@@ -1392,7 +1400,7 @@ if(typeof document!=="undefined"&&document.getElementById&&document.getElementBy
     if(e.key==="Escape"){C.modal=null;C.confirm=null;render();}
   });
   try{var rm=new URLSearchParams(location.search).get("room");
-    if(rm)C.joinCode=rm.trim().toUpperCase().slice(0,8);}catch(e){}
+    if(rm){C.joinCode=rm.trim().toUpperCase().slice(0,8);C.inviteCode=C.joinCode;}}catch(e){}
   document.addEventListener("visibilitychange",function(){
     if(document.hidden)return;
     if(C.peer&&C.peer.disconnected){try{C.peer.reconnect();}catch(e){}}
@@ -1409,7 +1417,7 @@ if(typeof document!=="undefined"&&document.getElementById&&document.getElementBy
   });
   render();
   setInterval(function(){
-    if(C.view&&C.view.phase==="lobby"&&C.view.countdownEnd&&!C.isHost)render();
+    if(C.view&&C.view.phase==="lobby"&&C.view.countdownEnd&&!C.isHost)updateCountdownText();
   },300);
 }
 function simulateBotGame(playerCount,difficulty,sideMode,sides){
