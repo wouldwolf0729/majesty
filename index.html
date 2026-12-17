@@ -177,6 +177,18 @@ img,svg{max-width:100%}
   .noteBox textarea{min-height:84px}
   .hero .sub,.hero .tag{overflow-wrap:anywhere}
 }
+/* ---- 名字一律橫排：不被窄欄擠成一字一行 ---- */
+.pName,.pMeta,.seatRow .nm,.seatRow .st,.bld .bh .bn,.bld .bh .bj,.rcard .jname,.rcard .jsub,table.score td:first-child{writing-mode:horizontal-tb;word-break:keep-all;overflow-wrap:break-word;line-height:1.45}
+.seatRow>div:nth-child(2){flex:1 1 auto;min-width:0}.readyTag{flex:none;white-space:nowrap}
+.pTop{flex-wrap:nowrap}.pill{white-space:nowrap}
+@media(max-width:640px){
+  .players{flex-direction:column;flex-wrap:nowrap}
+  .pRow{flex:none;width:100%;padding:10px 12px}
+  .pName{font-size:16px;margin-top:7px}.pMeta{font-size:12.5px}
+  .seatRow{gap:10px}.seatRow .nm{font-size:17px}
+  table.score td:first-child{min-width:76px}
+}
+@media(max-height:540px) and (min-width:640px){.pName{font-size:15px}.pMeta{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.rcard{transition:none}.rcard:not(:disabled):hover,.rcard.sel{transform:none}}
 </style>
 </head>
