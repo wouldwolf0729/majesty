@@ -450,7 +450,7 @@ img,svg{max-width:100%}
   .logBox{order:11;margin:0;max-height:110px;font-size:11.5px;padding:8px 9px}
   .chatBox{order:12;margin:0}
 }
-.wrap>.full-rules-bottom{order:13;margin-top:16px}
+.wrap>.full-rules-bottom{order:99!important;margin-top:16px;display:block!important;visibility:visible!important}
 .full-rules-bottom{width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal}
 .full-rules-bottom summary{cursor:pointer;font-weight:900;font-size:18px;min-height:44px;display:flex;align-items:center}
 .full-rules-bottom table{max-width:100%}
@@ -1274,7 +1274,7 @@ function rulesHTML(settings){
   var hosp=sideOf(8,settings)==="B"
     ?"醫院傷患每名扣 2 元，傷患最多者再扣 10 元（並列各扣，全員 0 名不扣）"
     :"醫院傷患每名扣 1 元";
-  return '<details class="card rules full-rules-bottom"><summary>完整規則（點開／收合）・'+title+'</summary>'+
+  return '<details class="card rules full-rules-bottom" style="order:99;display:block"><summary>完整規則（點開／收合）・'+title+'</summary>'+
   "<p>2～4 人。每人一排 8 棟建築，起始有 <b>5 名幫手</b>（上限 5，回合結束超額每名換 1 元）。中央翻開 <b>6 張招募列</b>，輪到你時選一張鄉民：離牌庫最遠的第 1 張免費，選第 k 張要付 k−1 名幫手，依序放在前面每張牌上 1 名；拿走鄉民的同時，也拿走他身上站著的幫手。右邊的牌左移補位，牌庫翻新牌到最右。雙職業鄉民自己選一棟建築派駐。每人招募 <b>12 名</b>後結束。建築有 A／B 雙面，開房時選 A 面、B 面或逐棟混搭，全員同一棟用同一面。</p>"+
   '<div class="bldTable">'+rows+"</div>"+
   "<p><b>結算：</b>金錢 ＋ 有人駐守的建築種類數平方（醫院不算）＋ 每棟建築人數最多者的多數獎勵（並列全額）− "+hosp+"。最高分獲勝，平手比幫手數，再平手並列。</p>"+
