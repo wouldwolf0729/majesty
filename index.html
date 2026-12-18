@@ -353,6 +353,103 @@ img,svg{max-width:100%}
   .modal .kGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .modal .scene{height:72px}
 }
+/* ---- 手機直式 BGA 式牌桌：上方薄玩家列・薄提示列・中央招募列＋王國全寬・底部行動藥丸貼底 ---- */
+@media(max-width:640px){
+  .wrap{display:flex;flex-direction:column;gap:6px;padding:6px 6px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .utilBar{order:0;margin:0}
+  .notice{order:0;margin:0}
+  .board,.centerCol{display:contents}
+  /* 上方一排薄玩家列 */
+  .players{order:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px}
+  .pRow{padding:5px 5px 6px;border-radius:10px;box-shadow:none;min-width:0}
+  .pRow.turn{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+  .pTop{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:3px}
+  .pRow .avatar{width:18px;height:18px;font-size:10px;border-width:1px}
+  .pill{font-size:8.5px;padding:1px 4px;letter-spacing:-.02em}
+  .pName{font-size:11px;margin-top:3px;line-height:1.3}
+  .pMeta{font-size:9.5px;line-height:1.3;white-space:nowrap}
+  .pHint{display:none}
+  .miniChips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:4px}
+  .chip{font-size:8.5px;padding:1px 1px;gap:1px;justify-content:center}
+  .chip .dot{width:12px;height:12px;font-size:8px}
+  /* 薄提示列 */
+  .topbar{order:2;margin:0;gap:5px}
+  .roundBox{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:10px}
+  .roundBox .t{font-size:10px;letter-spacing:0}
+  .roundBox .n{font-size:16px}
+  .roundBox .n small{font-size:10px!important}
+  .phaseBox{padding:5px 9px;border-radius:10px}
+  .phaseBox .ph{font-size:15px}
+  .phaseBox .ds{font-size:10.5px;line-height:1.4}
+  .lastAction{order:3;margin:0;padding:6px 9px;border-radius:10px;font-size:11.5px;line-height:1.45}
+  .lastAction .laLabel{font-size:11px;padding:1px 8px;margin-right:6px}
+  .msg{display:none}
+  /* 中央招募列全寬六張一排 */
+  .rowGrid{order:5;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .rcard{padding:5px 2px 6px;border-width:2px;border-radius:10px;gap:2px}
+  .rcard .era{font-size:8.5px;padding:0 4px;line-height:1.25}
+  .eraAge{display:none}
+  .cardArt{height:42px}.cardArt>svg{height:42px}
+  .jobBadge{width:19px;height:23px;font-size:10px;padding-bottom:4px}
+  .cardArt.dual{height:42px;flex-direction:row}
+  .cardArt.dual .half{width:50%;height:42px;padding:0;justify-content:center}
+  .cardArt.dual .half>svg{height:40px;max-width:100%}
+  .cardArt.dual .jobBadge{width:15px;height:18px;font-size:8.5px;padding-bottom:3px}
+  .dualFoot{margin:2px -2px -6px;padding:3px 2px 5px;gap:2px}
+  .rcard .jname{font-size:10.5px;padding:0 4px;line-height:1.3}
+  .rcard .jsub{font-size:8.5px;padding:0 3px;line-height:1.3}
+  .costBadge{font-size:8.5px;padding:2px 4px;white-space:nowrap;line-height:1.25;text-align:center}
+  .onMeeple{font-size:9px;padding:1px 5px}
+  .deckInfo{display:none}
+  /* 自己王國全寬八棟一排 */
+  .wrap>.kingdom{order:7;margin:0;padding:7px 5px;border-radius:12px}
+  .wrap>.kingdom .kHead{gap:4px}
+  .wrap>.kingdom .kHead .kt{font-size:14px}
+  .wrap>.kingdom .kStat{font-size:10.5px;padding:2px 7px}
+  .wrap>.kingdom .kSub{font-size:9.5px;line-height:1.45;margin:5px 0 6px}
+  .wrap>.kingdom .kGrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+  .wrap>.kingdom .bld{border-radius:7px;border-width:1.5px}
+  .wrap>.kingdom .bld .bh{padding:3px 1px 2px}
+  .wrap>.kingdom .bld .bh .bn{font-size:11px;line-height:1.25}
+  .wrap>.kingdom .bld .bh .bj{font-size:8.5px}
+  .wrap>.kingdom .bld .bh .sideTag{display:none}
+  .wrap>.kingdom .scene{height:30px}
+  .wrap>.kingdom .crew{min-height:24px;padding:2px;gap:2px}
+  .wrap>.kingdom .crew .mini{width:15px;height:21px;font-size:10px;margin-left:-4px}
+  .wrap>.kingdom .crew .mini svg{height:12px}
+  .wrap>.kingdom .crew .mini small{font-size:7.5px}
+  .wrap>.kingdom .crew .mini.dualMini{width:20px}
+  .wrap>.kingdom .crew .mini .dm svg{height:9px}
+  .wrap>.kingdom .crew .emptySlot{display:none}
+  .wrap>.kingdom .bCount{font-size:9.5px;padding:1px 4px}
+  .wrap>.kingdom .parch{padding:3px 1px;gap:2px}
+  .wrap>.kingdom .fxLine{min-height:17px;font-size:10px;gap:1px}
+  .wrap>.kingdom .fxWord{font-size:9px}
+  .wrap>.kingdom .fxTag{font-size:8px;padding:0 4px}
+  .wrap>.kingdom .shield{width:15px;height:18px;font-size:9px;padding-bottom:3px}
+  .wrap>.kingdom .coin{min-width:16px;height:16px;font-size:9px;border-width:1px}
+  .wrap>.kingdom .fxCap{display:none}
+  .wrap>.kingdom .bFoot{padding:3px 2px;font-size:8.5px}
+  .wrap>.kingdom .bFoot .coin{min-width:15px;height:15px;font-size:8.5px}
+  .wrap>.kingdom .bFootWord{display:none}
+  .wrap>.kingdom .numSide{width:13px;height:13px;font-size:8.5px;margin-right:1px;border-width:1.5px}
+  /* 底部行動小藥丸貼底 */
+  .actions{order:8;position:sticky;bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;
+    display:flex;flex-direction:row;flex-wrap:wrap;gap:5px;max-height:42vh;overflow-y:auto;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+  .actBtn{flex:1 1 132px;width:auto;min-height:42px;flex-direction:row;align-items:center;text-align:left;gap:7px;
+    padding:6px 10px;border-width:2px;border-radius:999px}
+  .actBtn .ic{width:26px;height:26px;border-radius:50%;font-size:13px}
+  .actBtn .tt{font-size:13.5px;line-height:1.3}
+  .actBtn .ss{font-size:10px;line-height:1.35}
+  .actBtn.primary{flex:1 1 100%;justify-content:center;text-align:center}
+  .actBtn.primary .tt{font-size:15px}
+  /* 結算／筆記／紀錄／聊天在下方 */
+  .wrap>.card{order:9;margin-top:0!important}
+  .noteBox{order:10;margin:0}
+  .logBox{order:11;margin:0;max-height:110px;font-size:11.5px;padding:8px 9px}
+  .chatBox{order:12;margin:0}
+}
 </style>
 </head>
 <body>
@@ -1315,7 +1412,7 @@ function renderGame(v){
     '<span class="pill">'+p.money+' <small>元</small> ｜ '+p.recruited+'<small>/12 名</small></span></span>'+
     '<div class="pName'+(i===v.mySeat?" me":"")+'">'+esc(p.name)+(i===v.mySeat?"（你）":"")+(p.isBot?"（機器人）":"")+
     (s&&!p.isBot?' <span class="connDot'+(s.connected?"":" off")+'"></span><span class="pMeta">'+(s.connected?"連線中":"斷線・機器人接手")+"</span>":"")+"</div>"+
-    '<div class="pMeta">幫手 '+p.meeple+" 名 ・ 點玩家看王國、點左邊職業牌看效果</div>"+miniChips(p,i)+"</div>";
+    '<div class="pMeta">幫手 '+p.meeple+' 名<span class="pHint"> ・ 點玩家看王國、點職業牌看效果</span></div>'+miniChips(p,i)+"</div>";
   }).join("");
   var canPick=myTurn&&!G.pending;
   var row=G.row.map(function(slot,i){
@@ -1326,11 +1423,11 @@ function renderGame(v){
     var foot='<span class="jname">'+card.jobs.map(function(j){return bld(j).job;}).join("／")+"</span>"+
       '<span class="jsub">'+card.jobs.map(function(j){return bld(j).name;}).join(" 或 ")+"</span>"+
       (dual&&slot.meeples?'<span class="onMeeple">幫手 ×'+slot.meeples+"</span>":"")+
-      '<span class="costBadge'+(i===0?" free":"")+'">'+(i===0?"免費":"付 "+i+" 名幫手")+"</span>";
+      '<span class="costBadge'+(i===0?" free":"")+'">'+(i===0?"免費":"付"+i+"名幫手")+"</span>";
     return '<button class="rcard'+(dual?" dualCard":"")+(C.selRow===i?" sel":"")+'" style="background:'+bg+'" data-act="pickRow" data-v="'+i+'" '+
       ((canPick&&afford)?"":"disabled")+">"+
       (!dual&&slot.meeples?'<span class="onMeeple">幫手 ×'+slot.meeples+"</span>":"")+
-      '<span class="era">時代 '+card.era+" ・ 第 "+(i+1)+" 張</span>"+
+      '<span class="era"><span class="eraAge">時代 '+card.era+" ・ </span>第"+(i+1)+"張</span>"+
       cardArtHTML(card)+
       (dual?'<span class="dualFoot">'+foot+"</span>":foot)+"</button>";
   }).join("");
@@ -1486,7 +1583,7 @@ function kingdomHTML(p,title,seat,isMe,settings){
     var cards=meta.id===8?p.hospital:p.buildings[meta.id];
     var minis=cards.map(function(card){return miniHTML(card,meta);}).join("");
     var sd=sideOf(meta.id,settings),bn=bonusOf(meta.id,settings);
-    var footRight=bn?("人數最多 "+coinHTML(bn)):(sd==="B"?("最多再 "+coinHTML(-10)):("每名 "+coinHTML(-1)));
+    var footRight=bn?('<span class="bFootWord">人數最多 </span>'+coinHTML(bn)):(sd==="B"?('<span class="bFootWord">最多再 </span>'+coinHTML(-10)):('<span class="bFootWord">每名 </span>'+coinHTML(-1)));
     return '<button class="bld'+(meta.id===8?" hosp":"")+'" data-act="viewBuilding" data-v="'+seat+":"+meta.id+
       '" aria-label="'+meta.id+" "+meta.name+" "+sd+" 面："+effOf(meta.id,settings)+(bn?"；人數最多獎勵 "+bn+" 元":"")+'">'+
       '<div class="bh" style="background:'+meta.color+'"><div class="bn">'+meta.name+'<span class="sideTag">'+sd+' 面</span></div><div class="bj">'+meta.job+"</div></div>"+
@@ -1558,6 +1655,9 @@ function render(){
   else if(C.view.phase==="lobby")html=renderLobby(C.view);
   else html=renderGame(C.view);
   app.innerHTML=utilBarHTML(C.screen==="room"?C.view:null)+html+modalHTML();
+  var phaseKey=(C.screen==="home"||!C.view)?"home":C.view.phase;
+  if((phaseKey==="playing"||phaseKey==="ended")&&render._ph!=="playing"&&render._ph!=="ended")window.scrollTo(0,0);
+  render._ph=phaseKey;
   var n2=document.getElementById("noteInput");
   if(n2){n2.addEventListener("input",function(){C.note=n2.value;});
     if(noteFocus){n2.focus();try{n2.setSelectionRange(noteSel[0],noteSel[1]);}catch(e){}}}
