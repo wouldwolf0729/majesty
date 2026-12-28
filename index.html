@@ -1912,5 +1912,139 @@ if(typeof window!=="undefined")window.__BX={simulateBotGame:simulateBotGame,buil
 })();
 </script>
 
+
+<!-- cover-v1: full-screen themed home cover + guide/settings (home only) -->
+<style>
+#coverBg{position:fixed;inset:0;z-index:0;display:none;overflow:hidden}
+body.cover-on #coverBg{display:block}
+body.cover-on{background:#0a1418!important}
+body.cover-on .wrap{position:relative;z-index:2;max-width:640px!important;margin:0 auto!important;padding:66px 14px 30px!important;background:transparent!important}
+body.cover-on h1{font-size:clamp(46px,14vw,88px)!important;color:#ffe9a8!important;text-align:center!important;letter-spacing:.05em;text-shadow:0 3px 0 #7a5200,0 6px 22px rgba(0,0,0,.75);margin:.1em 0!important}
+body.cover-on .hero,body.cover-on .hero.card{background:transparent!important;border:0!important;box-shadow:none!important;text-align:center!important}
+body.cover-on .hero .sub,body.cover-on .hero .tag,body.cover-on .subtitle{color:#fff6da!important;text-shadow:0 2px 8px rgba(0,0,0,.8);text-align:center}
+body.cover-on .home-grid,body.cover-on .homeGrid{display:flex!important;flex-direction:column!important;gap:12px!important}
+body.cover-on .card{background:rgba(8,28,34,.90)!important;border:1.5px solid #c9a227!important;color:#f7efcf!important;border-radius:16px!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important}
+body.cover-on .card h2{color:#ffd95e!important}
+body.cover-on .card label,body.cover-on .card .fld,body.cover-on .card .f{color:#ffe9a8!important}
+body.cover-on .card p,body.cover-on .card .note,body.cover-on .card .muted,body.cover-on .card .sub{color:#e9dfc2!important}
+body.cover-on .card input[type=text]{background:#07181d!important;color:#fff6da!important;border:1.5px solid #c9a227!important}
+body.cover-on details{display:none!important}
+body.cover-on .corner-bar,body.cover-on .cornerbar{left:10px!important;right:auto!important;z-index:55!important}
+.cover-actions{display:flex;flex-direction:column;gap:12px;margin:18px 0 6px}
+.cover-actions button{width:100%!important;margin:0!important;cursor:pointer}
+.cover-create{background:linear-gradient(180deg,#ffe082,#d4a017)!important;color:#3a2700!important;font-size:23px!important;font-weight:900!important;padding:17px 12px!important;border:2px solid #fff2b0!important;border-radius:15px!important;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.cover-join{background:linear-gradient(180deg,#16424f,#081c22)!important;color:#ffffff!important;font-size:23px!important;font-weight:900!important;padding:17px 12px!important;border:2px solid #c9a227!important;border-radius:15px!important;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.cover-solo{background:rgba(8,28,34,.9)!important;color:#ffd95e!important;font-size:17px!important;font-weight:800!important;padding:13px 12px!important;border:1.5px solid #c9a227!important;border-radius:13px!important}
+#coverIcons{position:fixed;top:10px;right:10px;z-index:60;display:none;gap:10px}
+body.cover-on #coverIcons{display:flex}
+.cover-ic{width:47px;height:47px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1d4a57,#0a242d);border:2.5px solid #d4af37;color:#ffd95e;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5);padding:0}
+.cover-modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.66);display:none;align-items:center;justify-content:center;padding:14px}
+.cover-modal.open{display:flex}
+.cover-panel{background:linear-gradient(180deg,#0e2f38,#07181d);border:2px solid #c9a227;border-radius:18px;max-width:660px;width:100%;max-height:88vh;overflow-y:auto;color:#f7efcf;padding:20px 20px 24px;position:relative;box-sizing:border-box}
+.cover-panel h2{color:#ffd95e;margin:0 44px 12px 0;font-size:26px}
+.cover-panel h3{color:#ffd95e;margin:18px 0 6px;font-size:19px}
+.cover-panel p,.cover-panel li{line-height:1.75;color:#f1e8cd}
+.cover-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#0a242d;border:2px solid #d4af37;color:#ffd95e;font-size:19px;font-weight:900;cursor:pointer}
+.cover-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid rgba(201,162,39,.35);font-size:17px;font-weight:700}
+.cover-toggle{min-width:92px;padding:10px 16px;border-radius:11px;border:2px solid #c9a227;background:#123a44;color:#fff;font-weight:900;font-size:16px;cursor:pointer}
+.cover-toggle.on{background:linear-gradient(180deg,#7fd8cf,#2a9d8f);color:#04222a}
+.cover-vol{display:flex;align-items:center;gap:12px;flex:1;justify-content:flex-end}
+.cover-vol input[type=range]{flex:1;max-width:260px;accent-color:#d4af37;height:28px}
+.cover-guidebtn{margin-top:18px;width:100%;padding:14px;border-radius:12px;border:2px solid #c9a227;background:#123a44;color:#ffd95e;font-size:18px;font-weight:900;cursor:pointer}
+html.cover-reduce-motion *,html.cover-reduce-motion *::before,html.cover-reduce-motion *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+</style>
+<script>
+(function(){
+"use strict";
+var CFG={"slug": "bi-xia", "title": "陛下", "guide": [["怎樣獲勝", "2–4 人。招募鄉民、建設王國、派騎士出征，累積金幣；遊戲結束金幣最多者成為最富足的君主。"], ["招募與建築", "每回合從牌列選一張人物卡，放入對應建築（磨坊、釀酒廠、女巫寮、瞭望塔、軍營、酒館、皇宮、醫院），立刻結算該建築效果。"], ["攻擊與防禦", "騎士出征攻擊防禦（守衛數）不足的玩家，對方人手進醫院；女巫可治癒傷患回建築。"], ["結算", "建築 A／B 面效果不同，可在設定選擇。結束時各建築依人數給獎勵，醫院傷患扣錢，金幣多者勝。"]], "svg": "<svg viewBox=\"0 0 800 1000\" preserveAspectRatio=\"xMidYMid slice\" width=\"100%\" height=\"100%\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#16264f\"/><stop offset=\".6\" stop-color=\"#27406e\"/><stop offset=\"1\" stop-color=\"#0d1526\"/></linearGradient><radialGradient id=\"r\"><stop offset=\"0\" stop-color=\"#ffe9a8\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=\"#ffe9a8\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"800\" height=\"1000\" fill=\"url(#g)\"/><circle cx=\"400\" cy=\"360\" r=\"310\" fill=\"url(#r)\"/><circle cx=\"665\" cy=\"140\" r=\"46\" fill=\"#f6ead2\"/><g fill=\"#101c33\" stroke=\"#c9a227\" stroke-width=\"4\"><rect x=\"90\" y=\"520\" width=\"110\" height=\"420\"/><rect x=\"600\" y=\"520\" width=\"110\" height=\"420\"/><rect x=\"290\" y=\"620\" width=\"220\" height=\"320\"/><path d=\"M80 520 l65 -110 l65 110z\"/><path d=\"M590 520 l65 -110 l65 110z\"/><path d=\"M275 620 l125 -150 l125 150z\"/></g><g fill=\"#ffd95e\"><rect x=\"128\" y=\"600\" width=\"26\" height=\"40\" rx=\"12\"/><rect x=\"638\" y=\"600\" width=\"26\" height=\"40\" rx=\"12\"/><rect x=\"385\" y=\"730\" width=\"30\" height=\"46\" rx=\"14\"/></g><g><path d=\"M250 470 L290 330 L365 425 L400 300 L435 425 L510 330 L550 470 Z\" fill=\"#e8b93b\" stroke=\"#8a5f00\" stroke-width=\"6\"/><rect x=\"250\" y=\"470\" width=\"300\" height=\"52\" rx=\"14\" fill=\"#c9931d\" stroke=\"#8a5f00\" stroke-width=\"5\"/><circle cx=\"290\" cy=\"322\" r=\"20\" fill=\"#ffe082\" stroke=\"#8a5f00\" stroke-width=\"4\"/><circle cx=\"400\" cy=\"292\" r=\"23\" fill=\"#ffe082\" stroke=\"#8a5f00\" stroke-width=\"4\"/><circle cx=\"510\" cy=\"322\" r=\"20\" fill=\"#ffe082\" stroke=\"#8a5f00\" stroke-width=\"4\"/><circle cx=\"330\" cy=\"496\" r=\"13\" fill=\"#b03a5b\"/><circle cx=\"400\" cy=\"496\" r=\"13\" fill=\"#2f6fd0\"/><circle cx=\"470\" cy=\"496\" r=\"13\" fill=\"#2e9e5b\"/></g><g fill=\"#fff3c4\"><circle cx=\"120\" cy=\"160\" r=\"5\"/><circle cx=\"240\" cy=\"100\" r=\"4\"/><circle cx=\"560\" cy=\"90\" r=\"5\"/><circle cx=\"720\" cy=\"280\" r=\"4\"/><circle cx=\"90\" cy=\"330\" r=\"4\"/></g><rect y=\"940\" width=\"800\" height=\"60\" fill=\"#070d18\"/></svg>"};
+var KEY="cover-settings-"+CFG.slug;
+var st={sound:true,vol:80,reduce:false};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){st.sound=saved.sound!==false;st.vol=Math.max(0,Math.min(100,+saved.vol||0));st.reduce=!!saved.reduce;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function applySettings(){
+  document.documentElement.classList.toggle("cover-reduce-motion",st.reduce);
+  var audios=document.querySelectorAll("audio");for(var i=0;i<audios.length;i++){audios[i].muted=!st.sound;audios[i].volume=st.vol/100;}
+  window.__coverSound={on:st.sound,volume:st.vol/100,reduceMotion:st.reduce};
+}
+var actx=null;
+function beep(){if(!st.sound||st.vol<=0)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=660;g.gain.value=(st.vol/100)*0.07;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.12);o.stop(actx.currentTime+0.13);}catch(e){}}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button"))beep();},true);
+var bg=document.createElement("div");bg.id="coverBg";bg.setAttribute("aria-hidden","true");bg.innerHTML=CFG.svg;document.body.appendChild(bg);
+var icons=document.createElement("div");icons.id="coverIcons";
+icons.innerHTML='<button type="button" class="cover-ic" id="coverBook" aria-label="玩法指南" title="玩法指南"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffd95e" stroke-width="2"><path d="M12 5c-2-1.6-5-2-8-2v16c3 0 6 .4 8 2 2-1.6 5-2 8-2V3c-3 0-6 .4-8 2z"/><path d="M12 5v16"/></svg></button>'
+ +'<button type="button" class="cover-ic" id="coverGear" aria-label="設定" title="設定">⚙</button>';
+document.body.appendChild(icons);
+function makeModal(id,title){var m=document.createElement("div");m.className="cover-modal";m.id=id;
+ m.innerHTML='<div class="cover-panel" role="dialog" aria-label="'+title+'"><button type="button" class="cover-x" aria-label="關閉">✕</button><h2>'+title+'</h2><div class="cover-body"></div></div>';
+ document.body.appendChild(m);
+ m.addEventListener("click",function(e){if(e.target===m||e.target.closest(".cover-x"))m.classList.remove("open");});
+ return m;}
+var guideModal=makeModal("coverGuide","玩法指南");
+var setModal=makeModal("coverSettings","設定");
+function guideHTML(){
+  var det=document.querySelector("#app details");
+  if(det){var clone=det.cloneNode(true);var sum=clone.querySelector("summary");if(sum)sum.remove();
+    if(clone.textContent.trim().length>80)return clone.innerHTML;}
+  return CFG.guide.map(function(s){return "<h3>"+s[0]+"</h3><p>"+s[1]+"</p>";}).join("");
+}
+function openGuide(){guideModal.querySelector(".cover-body").innerHTML=guideHTML();setModal.classList.remove("open");guideModal.classList.add("open");}
+function renderSettings(){
+  var b=setModal.querySelector(".cover-body");
+  b.innerHTML=
+   '<div class="cover-row"><span>遊戲音效</span><button type="button" class="cover-toggle'+(st.sound?" on":"")+'" id="cvSound">'+(st.sound?"開啟":"關閉")+'</button></div>'
+  +'<div class="cover-row"><span>總音量</span><span class="cover-vol"><input type="range" id="cvVol" min="0" max="100" value="'+st.vol+'" aria-label="總音量"><b id="cvVolNum">'+st.vol+'%</b></span></div>'
+  +'<div class="cover-row"><span>減少動畫</span><button type="button" class="cover-toggle'+(st.reduce?" on":"")+'" id="cvReduce">'+(st.reduce?"開啟":"關閉")+'</button></div>'
+  +'<button type="button" class="cover-guidebtn" id="cvGuide">玩法指南</button>';
+  b.querySelector("#cvSound").onclick=function(){st.sound=!st.sound;save();applySettings();renderSettings();};
+  b.querySelector("#cvReduce").onclick=function(){st.reduce=!st.reduce;save();applySettings();renderSettings();};
+  b.querySelector("#cvGuide").onclick=openGuide;
+  var vol=b.querySelector("#cvVol");
+  vol.oninput=function(){st.vol=+vol.value;b.querySelector("#cvVolNum").textContent=st.vol+"%";save();applySettings();};
+  vol.onchange=function(){beep();};
+}
+icons.querySelector("#coverBook").onclick=openGuide;
+icons.querySelector("#coverGear").onclick=function(){renderSettings();guideModal.classList.remove("open");setModal.classList.add("open");};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){guideModal.classList.remove("open");setModal.classList.remove("open");}});
+var applying=false;
+function apply(){
+  if(applying)return;applying=true;
+  try{
+    var app=document.getElementById("app");
+    var home=!!(document.getElementById("nameInput")&&document.getElementById("codeInput"));
+    document.body.classList.toggle("cover-on",home);
+    if(home&&app){
+      var grid=app.querySelector(".home-grid,.homeGrid");
+      var actions=app.querySelector(".cover-actions");
+      if(!actions){actions=document.createElement("div");actions.className="cover-actions";}
+      if(grid&&actions.parentNode!==app||(grid&&actions.previousElementSibling!==grid)){
+        if(grid&&grid.parentNode)grid.parentNode.insertBefore(actions,grid.nextSibling);
+      }
+      var btns=app.querySelectorAll("button"),create=null,join=null,solo=null;
+      for(var i=0;i<btns.length;i++){var t=(btns[i].textContent||"").trim();
+        if(!create&&/^(建立房間|建立中)/.test(t))create=btns[i];
+        else if(!join&&/^(加入房間|加入中)/.test(t))join=btns[i];
+        else if(!solo&&t.indexOf("快速單人")>=0)solo=btns[i];}
+      [[create,"cover-create"],[join,"cover-join"],[solo,"cover-solo"]].forEach(function(pair){
+        var btn=pair[0];if(!btn)return;
+        if(!btn.classList.contains(pair[1]))btn.classList.add(pair[1]);
+        if(btn.parentNode!==actions)actions.appendChild(btn);
+      });
+      // keep order create, join, solo (only mutate when order differs)
+      var want=[create,join,solo].filter(Boolean);
+      var have=Array.prototype.slice.call(actions.children);
+      var same=have.length===want.length&&want.every(function(b,i){return have[i]===b;});
+      if(!same)want.forEach(function(btn){actions.appendChild(btn);});
+    }
+  }catch(e){}
+  applying=false;
+}
+applySettings();apply();
+var appEl=document.getElementById("app");
+if(appEl&&window.MutationObserver){var queued=false;
+  new MutationObserver(function(){if(queued||applying)return;queued=true;requestAnimationFrame(function(){queued=false;apply();});})
+  .observe(appEl,{childList:true,subtree:true});}
+setInterval(apply,1200);
+})();
+</script>
 </body>
 </html>
