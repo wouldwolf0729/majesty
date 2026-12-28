@@ -1001,7 +1001,7 @@ function resetReady(){H.seats.forEach(function(s){s.ready=false;});H.countdownEn
 function makeCode(){var ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";
   for(var i=0;i<5;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s;}
 function cleanupPeer(){try{if(C.peer)C.peer.destroy();}catch(e){}C.peer=null;C.conn=null;conns={};}
-function goHome(msg){
+function goHome(msg){clearRestore();restoring=false;
   clearTimeout(botTimer);clearInterval(countTimer);cleanupPeer();
   H=null;C.view=null;C.screen="home";C.isHost=false;C.solo=false;C.code="";C.busy=false;
   C.selRow=-1;C.modal=null;C.confirm=null;C.note="";C.chatDraft="";C.notice="";C.snapshot=null;C.reconnecting=false;C.leaving=false;clearTimeout(reconnectTimer);C.error=msg||"";render();
@@ -1164,7 +1164,7 @@ function joinRoom(code,isRetry){
   });
   peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
 }
-function cancelJoin(){
+function cancelJoin(){clearRestore();restoring=false;
   if(!C.joining)return;
   joinGen++;clearTimeout(joinRetryTimer);C.joining=false;C.busy=false;cleanupPeer();
   C.error="已取消加入。";render();}
@@ -1281,7 +1281,7 @@ function quickSolo(){
   H=newHostState(name,{playerCount:C.homeCount,difficulty:C.homeDiff,botSpeed:C.homeSpeed,botFill:true,sideMode:C.homeSideMode,sides:normalizeSides(C.homeSideMode,C.homeSides)});
   startGameState();afterChange();
 }
-function leaveRoom(){
+function leaveRoom(){clearRestore();restoring=false;
   C.leaving=true;clearInterval(heartbeatTimer);clearTimeout(reconnectTimer);
   if(C.isHost&&!C.solo){
     Object.keys(conns).forEach(function(pid){try{conns[pid].conn.send({t:"hostLeft"});}catch(e){}});
@@ -1855,6 +1855,108 @@ function simulateBotGame(playerCount,difficulty,sideMode,sides){
   return result;
 }
 if(typeof window!=="undefined")window.__BX={simulateBotGame:simulateBotGame,buildDeck:buildDeck};
+
+/* refresh-restore-v1: 重新整理留在原房間/遊戲，不跳回創房首頁。
+   房主/單人：完整狀態只存本分頁 sessionStorage，同房間碼重新登記；
+   客人：只存名字/房間碼/自己的筆記與自己的隱藏資訊，不存快照/別人的資訊，
+   重新加入由房主依名字接回原座位並重新發送該座位的檢視。 */
+var RESTORE_KEY=PEER_PREFIX+"refresh-restore-v1";
+var restoring=false,restoreData=null,restoreDeadline=0,restoreRetryAt=0,restoreClearedAt=0;
+function clearRestore(){restoreClearedAt=Date.now();try{sessionStorage.removeItem(RESTORE_KEY);}catch(e){}}
+
+function restoreSetInputs(d){
+ try{var n=document.getElementById("nameInput");if(n)n.value=d.name;
+  var c=document.getElementById("codeInput");if(c)c.value=d.code||"";}catch(e){}
+}
+
+function saveRestore(){
+ if(restoring||Date.now()-restoreClearedAt<2000)return;
+ try{
+  if(C.screen==="home"){clearRestore();return;}
+  if(C.leaving)return;
+  var solo=!!C.solo,code=C.code||"";
+  if(!solo&&!code)return;
+  if(!C.isHost&&!(!!C.view))return;
+  var data={v:1,ts:Date.now(),screen:C.screen,name:C.name||"",code:code,
+   isHost:!!C.isHost,solo:solo,mySeat:C.mySeat,hostSeat:H?H.hostSeat:C.hostSeat,priv:{note:C.note,chatDraft:C.chatDraft,lastGameId:C.lastGameId,homeCount:C.homeCount,homeDiff:C.homeDiff,homeSpeed:C.homeSpeed,homeSideMode:C.homeSideMode,homeSides:C.homeSides}};
+  if(C.isHost){
+   if(!H)return;
+   data.H=JSON.parse(JSON.stringify(H));
+   if(data.H.seats)data.H.seats.forEach(function(s){if(s){s.connId=null;s.peerId=null;}});
+  }
+  sessionStorage.setItem(RESTORE_KEY,JSON.stringify(data));
+ }catch(e){}
+}
+function restoreApplyPriv(d){
+ var p=(d&&d.priv)||{};
+ try{C.note=p.note||"";C.chatDraft=p.chatDraft||"";C.lastGameId=p.lastGameId||0;if(p.homeCount)C.homeCount=p.homeCount;if(p.homeDiff)C.homeDiff=p.homeDiff;if(p.homeSpeed)C.homeSpeed=p.homeSpeed;if(p.homeSideMode)C.homeSideMode=p.homeSideMode;if(p.homeSides)C.homeSides=p.homeSides;}catch(e){}
+}
+function restoreGuestJoin(d){
+ restoreSetInputs(d);joinRoom(d.code);
+ restoreApplyPriv(d);
+}
+function restorePoll(){
+ if(!restoring)return;
+ if(C.screen==="room"&&!!C.view){restoring=false;saveRestore();return;}
+ if(C.leaving){restoring=false;clearRestore();return;}
+ var err=String(C.error||C.joinError||"");
+ if(/已取消|移出|踢出|已滿|人數已滿|座位已滿|名字已經|同名|已經開始|遊戲進行中/.test(err)){
+  restoring=false;clearRestore();return;}
+ if(Date.now()>restoreDeadline){restoring=false;return;}
+ if(!(!!(C.busy||C.joining))&&Date.now()>=restoreRetryAt){
+  restoreRetryAt=Date.now()+3000;restoreGuestJoin(restoreData);}
+}
+function tryRestore(){
+ var raw=null;try{raw=sessionStorage.getItem(RESTORE_KEY);}catch(e){}
+ if(!raw)return false;
+ var d=null;try{d=JSON.parse(raw);}catch(e){}
+ if(!d||!d.name||(!d.solo&&!d.code)){clearRestore();return false;}
+ try{var q=new URLSearchParams(location.search);
+  var room=q.get("room")||q.get("code");
+  if(room&&(d.solo||room.toUpperCase()!==String(d.code).toUpperCase()))return false;
+ }catch(e){}
+ restoreData=d;
+ C.solo=!!d.solo;C.code=d.solo?"":d.code;C.error="";if("joinError" in C)C.joinError="";
+ restoreApplyPriv(d);
+ if(d.isHost&&d.H){
+  H=d.H;conns={};C.isHost=true;
+  H.countdownEnd=0;
+  var guestAway=false,started=H.phase!=="lobby";
+  if(H.seats)H.seats.forEach(function(s,i){
+   if(!s)return;s.connId=null;s.peerId=null;
+   var isBot=(s.bot||s.isBot);
+   if(i===H.hostSeat){s.connected=true;if("away" in s)s.away=false;}
+   else if(!isBot){s.connected=false; if(!started)s.ready=false;guestAway=true;}
+  });
+  C.name=d.name;C.mySeat=(d.mySeat>=0?d.mySeat:H.hostSeat);H.hostSeat=C.mySeat;C.hostSeat=C.mySeat;C.leaving=false;C.reconnecting=false;C.busy=false;C.joining=false;C.screen="room";
+  restoreApplyPriv(d);
+  try{afterChange(true);botTimer=setTimeout(function(){scheduleBot();},guestAway?6000:0);if(H.phase==="lobby")checkCountdown();}catch(e){try{render();}catch(e2){}}
+  if(!C.solo&&typeof Peer!=="undefined"){try{tryOpenHostPeer(d.name,C.code,0);}catch(e){}}
+    if(!C.solo)setTimeout(function(){
+   /* 房主重新整理太久、房間碼已被接手者登記：改以客人身份接回原座位，不卡在舊房主畫面 */
+   if(!C.isHost||!H||C.solo||C.screen==="home")return;
+   if(C.peer&&(C.peer.open||C.peer.disconnected))return;
+   restoring=true;restoreDeadline=Date.now()+90000;restoreRetryAt=Date.now()+3000;
+   C.isHost=false;H=null;C.screen="home";C.view=null;C.snapshot=null;C.leaving=false;C.reconnecting=false;restoreSetInputs(d);
+   try{cleanupPeer();}catch(e){}
+   restoreGuestJoin(d);setInterval(restorePoll,1000);
+  },10000);
+return true;
+ }
+ if(d.solo){clearRestore();return false;}
+ C.isHost=false;C.screen="home";
+ C.name=d.name;C.joinCode=d.code;C.code=d.code;C.view=null;C.snapshot=null;C.leaving=false;restoreSetInputs(d);
+ restoring=true;restoreDeadline=Date.now()+90000;restoreRetryAt=Date.now()+3000;
+ restoreGuestJoin(d);
+ setInterval(restorePoll,1000);
+ return true;
+}
+setInterval(saveRestore,800);
+window.addEventListener("pagehide",saveRestore);
+window.addEventListener("beforeunload",saveRestore);
+tryRestore();
+render();
+
 </script>
 <style>/* overlap-fix-v1: 幫手徽章改流式排在時代標籤上方，不浮蓋時代/第幾張文字 */.rcard>.onMeeple{position:static;align-self:center}</style>
 <!-- scroll-preserve-v1: 玩家列/手牌列等捲動位置在重繪後保留，不跳回原位 -->
