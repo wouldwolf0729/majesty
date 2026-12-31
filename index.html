@@ -456,6 +456,25 @@ img,svg{max-width:100%}
 .full-rules-bottom table{max-width:100%}
 @media(max-width:640px){.full-rules-bottom{padding:14px}.full-rules-bottom summary{font-size:17px}}
 </style>
+<style id="cover-fix-v2">
+/* cover-fix-v2: cover-actions was inserted AFTER the settings grid, so create/join
+   sat below the first screen. On the home cover, lay the wrap out as a flex column
+   and order hero -> actions -> settings grid, keeping buttons in the first screen. */
+body.cover-on .wrap{display:flex!important;flex-direction:column!important}
+body.cover-on .corner-bar,body.cover-on .cornerbar{order:0!important}
+body.cover-on .hero{order:1!important}
+body.cover-on .err{order:1!important}
+body.cover-on .cover-actions{order:2!important;margin:14px 0 18px!important;gap:10px!important}
+body.cover-on .home-grid,body.cover-on .homeGrid{order:3!important}
+body.cover-on details{order:4!important}
+body.cover-on .cover-create,body.cover-on .cover-join{padding:15px 12px!important}
+body.cover-on .cover-solo{padding:12px!important}
+@media(max-height:760px){
+ body.cover-on .wrap{padding-top:60px!important}
+ body.cover-on h1{font-size:clamp(42px,10vw,68px)!important}
+ body.cover-on .cover-create,body.cover-on .cover-join{padding:13px 12px!important;font-size:21px!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
